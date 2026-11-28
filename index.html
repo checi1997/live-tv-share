@@ -177,6 +177,8 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 const CONFIG = {
   // 反馈提交接口（POST JSON）。留空时退化为"复制反馈内容"模式
   feedbackEndpoint: "https://www.apangmao.top/fb/",
+  // 每月由 NAS 定时任务更新，页面自动读取最新期次地址
+  configUrl: "https://gist.githubusercontent.com/checi1997/e392572891c90ac33e6557e08473f618/raw/sources.json",
   version: "2026-11-28"     // 当前期次，换期时同步更新 SOURCES 里的地址
 };
 
@@ -409,6 +411,28 @@ function toast(msg){
 }
 
 render();
+
+// 动态拉取当期配置（失败则用上面的内置兜底）
+async function loadLiveConfig(){
+  try {
+    const res = await fetch(CONFIG.configUrl + "?t=" + Date.now(), {cache: "no-store"});
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.period) CONFIG.version = data.period;
+    const key = { "联通": "unicom", "移动": "mobile", "电信": "telecom" };
+    const map = data.sources || {};
+    for (const prov in map) {
+      for (const ispName in map[prov]) {
+        const ik = key[ispName];
+        if (!ik) continue;
+        const k = prov + "-" + ik;
+        SOURCES[k] = Object.assign({status: "ok"}, SOURCES[k] || {}, {url: map[prov][ispName]});
+      }
+    }
+    render();
+  } catch (e) { /* 静默失败，保留内置地址 */ }
+}
+loadLiveConfig();
 </script>
 </body>
 </html>
