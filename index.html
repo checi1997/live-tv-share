@@ -218,6 +218,8 @@ const SOURCES = {
 };
 /* ======================================================== */
 
+const UNIVERSAL_URL = "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_all.m3u8";
+
 const PROVINCES = ["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆"];
 const ISP_NAME = {unicom:"联通",mobile:"移动",telecom:"电信"};
 const ISP_LABEL = {unicom:"联通",mobile:"移动/广电",telecom:"电信"};
@@ -299,14 +301,21 @@ function render(){
     ? `<p class="desc" style="margin-top:8px">广电宽带大多租用移动出口，所以归到这一栏——绝大多数能通。</p>` : "";
   box.innerHTML = `
     <div class="state"><span class="dot d-dead"></span>${who}
-      <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无可用源</span></div>
-    <p class="desc">这个组合我们还没有可用的源。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>
+      <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无本省专用源</span></div>
+    <p class="desc">这个组合暂时没有本省专用的源。不过下面这条谁都能用，先拿来看央视和卫视。</p>
+    <div class="urlbox">${UNIVERSAL_URL}</div>
+    <button class="btn" id="ucopy2">复制通用源地址</button>
+    <p class="tip">约 400 个央视 + 卫视，跟你家宽带无关。没有省市县地方台，最高 1080p。</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p class="desc">地方台要靠本省用户提供。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>
     <p class="desc" style="margin-top:8px">如果你正好有，欢迎提交，验证通过后会公开给同省的人用。</p>
     ${khint}
     ${cands.length ? `<button class="btn ghost" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
     ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>`;
+  const uc2 = $("#ucopy2");
+  if (uc2) uc2.addEventListener("click", () => copyText(UNIVERSAL_URL, "已复制通用源"));
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
   if (cands.length) $("#ftest").addEventListener("click", () => openTest(cands));
