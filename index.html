@@ -156,6 +156,15 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
   <p class="tip">4K 码率高（25–40 Mbps），电视建议走网线或 5GHz Wi-Fi；播不动的话换 1080p 的台。</p>
 </div>
 
+<div class="card" id="relay">
+  <h2>第三方中转源 · 146 个频道 <span style="font-size:12px;color:var(--muted);font-weight:400">含 5 个 4K</span></h2>
+  <p class="desc">这批源由第三方服务器中转，<b>任何运营商都能访问</b>，不占你的网络。但它是别人提供的，随时可能失效或限速。</p>
+  <div class="urlbox" id="rurl">https://checi1997.github.io/live-tv-share/relay-gd.txt</div>
+  <div class="meta"><span>4K ×5：CCTV4K、北京/东方/广东/深圳卫视4K</span></div>
+  <button class="btn" id="rcopy">复制第三方源地址</button>
+  <p class="tip">实测 4K 5/5、高清 12/12 稳定。若某天全部失效，说明提供方关停了，属正常。</p>
+</div>
+
 <div class="card">
   <h2>怎么填进 app</h2>
   <ol>
@@ -573,6 +582,8 @@ const ubtn = document.getElementById("ucopy");
 if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById("uurl").textContent.trim()));
 const k4btn = document.getElementById("k4copy");
 if (k4btn) k4btn.addEventListener("click", () => copyText(document.getElementById("k4url").textContent.trim()));
+const rbtn = document.getElementById("rcopy");
+if (rbtn) rbtn.addEventListener("click", () => copyText(document.getElementById("rurl").textContent.trim()));
 
 render();
 
