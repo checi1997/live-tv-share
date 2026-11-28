@@ -302,18 +302,15 @@ function render(){
   box.innerHTML = `
     <div class="state"><span class="dot d-dead"></span>${who}
       <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无本省专用源</span></div>
-    <p class="desc">这个组合暂时没有本省专用的源。不过下面这条谁都能用，先拿来看央视和卫视。</p>
-    <div class="urlbox">${UNIVERSAL_URL}</div>
-    <button class="btn" id="ucopy2">复制通用源地址</button>
-    <p class="tip">约 400 个央视 + 卫视，跟你家宽带无关。没有省市县地方台，最高 1080p。</p>
-    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-    <p class="desc">地方台要靠本省用户提供。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>
-    <p class="desc" style="margin-top:8px">如果你正好有，欢迎提交，验证通过后会公开给同省的人用。</p>
+    ${cands.length
+      ? `<p class="desc">我们找到了 <b>${allCands.length} 条</b>这个组合的候选地址，但都没法远程验证。你在自己网络上试一下，能播就告诉我们——验通了就变成正式源。</p>`
+      : `<p class="desc">这个组合连候选地址都没有。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>`}
     ${khint}
-    ${cands.length ? `<button class="btn ghost" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
+    ${cands.length ? `<button class="btn" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
     ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
-    <button class="btn" id="fneed" style="margin-top:10px">我需要这个源</button>
-    <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>`;
+    <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
+    <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>
+    <p class="tip" style="margin-top:14px">候选中转都不行？可以先复制<a href="${UNIVERSAL_URL}" target="_blank" rel="noopener" style="color:var(--brand)">通用源</a>看央视和卫视（约 400 个台，任何宽带都能用，没有地方台）。</p>`;
   const uc2 = $("#ucopy2");
   if (uc2) uc2.addEventListener("click", () => copyText(UNIVERSAL_URL, "已复制通用源"));
   $("#fneed").addEventListener("click", () => openFeedback("need"));
