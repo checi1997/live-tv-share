@@ -261,7 +261,7 @@ function render(){
       <p class="desc" style="margin-top:10px">${src.url ? "填进 app 试试，能用或者不能用，都欢迎告诉我们结果。" : "如果有地址，欢迎提交给我们验证。"}</p>
       <button class="btn ghost" id="fb">能播 / 不能播，我要反馈</button>`;
     if (src.url) $("#copy").addEventListener("click", () => copyText(src.url));
-    $("#fb").addEventListener("click", openFeedback);
+    $("#fb").addEventListener("click", () => openFeedback("play"));
     return;
   }
 
@@ -270,14 +270,52 @@ function render(){
       <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无可用源</span></div>
     <p class="desc">这个组合我们还没有可用的源。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>
     <p class="desc" style="margin-top:8px">如果你正好有，欢迎提交，验证通过后会公开给同省的人用。</p>
-    <button class="btn ghost" id="fb2">我需要 / 我有源要提交</button>`;
-  $("#fb2").addEventListener("click", openFeedback);
+    <button class="btn" id="fneed">我需要这个源</button>
+    <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>`;
+  $("#fneed").addEventListener("click", () => openFeedback("need"));
+  $("#fhave").addEventListener("click", () => openFeedback("have"));
 }
 
 let fbResult = "能播，正常";
 
-function openFeedback(){
+function openFeedback(mode){
+  mode = mode || "play";
   const who = `${curProv} · ${ISP_NAME[curIsp]}`;
+
+  if (mode !== "play") {
+    fbResult = mode === "have" ? "我有源可提交" : "我需要这个源";
+    $("#sheet").innerHTML = `
+      <h3>${mode === "have" ? "提交源" : "登记需求"}：${esc(who)}</h3>
+      <p class="fsub">${mode === "have"
+        ? "如果你手上有一份这个省份/运营商的可用源，贴给我们，验证后会公开给同省的人用。"
+        : "我们会统计各省需求，攒够 20 人就开始找。"}</p>
+      <div class="field">
+        <label>类型</label>
+        <div class="chips" id="fres">
+          <div class="chip" data-v="我需要这个源" aria-checked="${mode !== "have"}">我需要</div>
+          <div class="chip" data-v="我有源可提交" aria-checked="${mode === "have"}">我有源</div>
+        </div>
+      </div>
+      ${mode === "have" ? `<div class="field">
+        <label>源地址（一行一个，或贴整份清单）</label>
+        <textarea id="furl" placeholder="http://..." style="min-height:88px"></textarea>
+      </div>` : ""}
+      <div class="field">
+        <label>联系方式（选填，源上架后通知你）</label>
+        <input type="text" id="fcon" placeholder="微信或邮箱">
+      </div>
+      <div class="field">
+        <label>补充说明（选填）</label>
+        <textarea id="fnote" placeholder="${mode === "have" ? "例如：我这是陕西电信，实测能播" : "例如：我是西安的，联通宽带"}"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="fcancel">取消</button>
+        <button class="btn" id="fsubmit">提交</button>
+      </div>`;
+    bindSheet({ withUrl: mode === "have" });
+    return;
+  }
+
   fbResult = "能播，正常";
   $("#sheet").innerHTML = `
     <h3>反馈：${esc(who)}</h3>
@@ -312,6 +350,10 @@ function openFeedback(){
       <button class="btn" id="fsubmit">提交反馈</button>
     </div>`;
 
+  bindSheet({});
+}
+
+function bindSheet(opts){
   $("#fres").querySelectorAll(".chip").forEach(c => {
     c.addEventListener("click", () => {
       $("#fres").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-checked","false"));
@@ -328,14 +370,20 @@ function closeFeedback(){
   $("#mask").classList.remove("show");
 }
 
+function val(sel){
+  const el = document.querySelector(sel);
+  return el ? (el.value || "").trim() : "";
+}
+
 function submitFeedback(){
   const payload = {
     province: curProv,
     isp: ISP_NAME[curIsp],
     result: fbResult,
-    device: ($("#fdev").value || "").trim(),
-    contact: ($("#fcon").value || "").trim(),
-    note: ($("#fnote").value || "").trim(),
+    device: val("#fdev"),
+    contact: val("#fcon"),
+    note: val("#fnote"),
+    url: val("#furl").slice(0, 2000),
     page: CONFIG.version,
     ua: navigator.userAgent.slice(0, 160),
     ts: new Date().toISOString()
