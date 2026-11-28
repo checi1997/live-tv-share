@@ -211,6 +211,7 @@ const ISP_LABEL = {unicom:"联通",mobile:"移动/广电",telecom:"电信"};
 const $ = s => document.querySelector(s);
 let curProv = "浙江", curIsp = "unicom";
 let TESTS = null;
+let testOffset = 0;
 
 async function loadTests(){
   if (TESTS) return TESTS;
@@ -229,13 +230,14 @@ PROVINCES.forEach(p => {
   if (p === "浙江") o.selected = true;
   sel.appendChild(o);
 });
-sel.addEventListener("change", () => { curProv = sel.value; render(); });
+sel.addEventListener("change", () => { curProv = sel.value; testOffset = 0; render(); });
 
 document.querySelectorAll(".opt").forEach(el => {
   el.addEventListener("click", () => {
     document.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-checked","false"));
     el.setAttribute("aria-checked","true");
     curIsp = el.dataset.isp;
+    testOffset = 0;
     render();
   });
 });
@@ -276,7 +278,10 @@ function render(){
     return;
   }
 
-  const cands = (((TESTS || {})[curProv] || {})[curIsp] || []).slice(0, 3);
+  const allCands = ((TESTS || {})[curProv] || {})[curIsp] || [];
+  if (testOffset >= allCands.length) testOffset = 0;
+  const cands = allCands.slice(testOffset, testOffset + 3);
+  const moreCands = allCands.length > 3;
   const khint = curIsp === "mobile"
     ? `<p class="desc" style="margin-top:8px">广电宽带大多租用移动出口，所以归到这一栏——绝大多数能通。</p>` : "";
   box.innerHTML = `
@@ -285,12 +290,17 @@ function render(){
     <p class="desc">这个组合我们还没有可用的源。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>
     <p class="desc" style="margin-top:8px">如果你正好有，欢迎提交，验证通过后会公开给同省的人用。</p>
     ${khint}
-    ${cands.length ? `<button class="btn ghost" id="ftest">帮我测试候选源（${cands.length} 条）</button>` : ""}
+    ${cands.length ? `<button class="btn ghost" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
+    ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>`;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
   if (cands.length) $("#ftest").addEventListener("click", () => openTest(cands));
+  if (moreCands) $("#fmore").addEventListener("click", () => {
+    testOffset = (testOffset + 3) % allCands.length;
+    render();
+  });
 }
 
 let fbResult = "能播，正常";
