@@ -209,6 +209,16 @@ const PROVINCES = ["北京","天津","河北","山西","内蒙古","辽宁","吉
 const ISP_NAME = {unicom:"联通",mobile:"移动",telecom:"电信"};
 const $ = s => document.querySelector(s);
 let curProv = "浙江", curIsp = "unicom";
+let TESTS = null;
+
+async function loadTests(){
+  if (TESTS) return TESTS;
+  try {
+    const r = await fetch("tests.json?t=" + Date.now(), {cache: "no-store"});
+    if (r.ok) TESTS = (await r.json()).pool || {};
+  } catch (e) { /* 忽略 */ }
+  return TESTS || {};
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 const sel = $("#prov");
@@ -265,15 +275,18 @@ function render(){
     return;
   }
 
+  const cands = (((TESTS || {})[curProv] || {})[curIsp] || []).slice(0, 3);
   box.innerHTML = `
     <div class="state"><span class="dot d-dead"></span>${who}
       <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无可用源</span></div>
     <p class="desc">这个组合我们还没有可用的源。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>
     <p class="desc" style="margin-top:8px">如果你正好有，欢迎提交，验证通过后会公开给同省的人用。</p>
-    <button class="btn" id="fneed">我需要这个源</button>
+    ${cands.length ? `<button class="btn ghost" id="ftest">帮我测试候选源（${cands.length} 条）</button>` : ""}
+    <button class="btn" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>`;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
+  if (cands.length) $("#ftest").addEventListener("click", () => openTest(cands));
 }
 
 let fbResult = "能播，正常";
@@ -351,6 +364,64 @@ function openFeedback(mode){
     </div>`;
 
   bindSheet({});
+}
+
+function openTest(cands){
+  const rows = cands.map((u, i) => `
+    <div class="urlbox" style="margin-top:10px">
+      <div style="font-family:inherit;font-size:11px;color:var(--muted);margin-bottom:4px">第 ${i+1} 条</div>
+      ${esc(u)}
+      <div style="margin-top:8px">
+        <button class="btn" style="margin-top:0;padding:8px 12px;font-size:13px;width:auto" data-copy="${i}">复制这条</button>
+        <button class="btn ghost" style="margin-top:0;padding:8px 12px;font-size:13px;width:auto" data-ok="${i}">这条能播</button>
+      </div>
+    </div>`).join("");
+
+  $("#sheet").innerHTML = `
+    <h3>${esc(curProv)}${ISP_NAME[curIsp]} · 候选源</h3>
+    <p class="fsub">这些地址我们没法远程验证。复制任意一条填进 app 试播，能播就点「这条能播」告诉我们。</p>
+    ${rows}
+    <p class="fsub" style="margin-top:14px">都放不出来？</p>
+    <div class="row">
+      <button class="btn ghost" id="fcancel">关闭</button>
+      <button class="btn ghost" id="fnone">都放不出来</button>
+    </div>`;
+
+  $("#sheet").querySelectorAll("[data-copy]").forEach(b => {
+    b.addEventListener("click", () => copyText(cands[+b.dataset.copy], "已复制第 " + (+b.dataset.copy + 1) + " 条"));
+  });
+  $("#sheet").querySelectorAll("[data-ok]").forEach(b => {
+    b.addEventListener("click", () => reportTest(cands[+b.dataset.ok], +b.dataset.ok + 1));
+  });
+  $("#fcancel").addEventListener("click", closeFeedback);
+  $("#fnone").addEventListener("click", () => reportTest("", 0));
+  $("#mask").classList.add("show");
+}
+
+function reportTest(url, idx){
+  const payload = {
+    province: curProv,
+    isp: ISP_NAME[curIsp],
+    result: idx ? ("测试：第" + idx + "条能播") : "测试：全部不能播",
+    url: url || "",
+    contact: "",
+    note: "来自候选源测试",
+    page: CONFIG.version,
+    ua: navigator.userAgent.slice(0, 160),
+    ts: new Date().toISOString()
+  };
+  const done = () => {
+    $("#sheet").innerHTML = `
+      <div class="done"><div class="big">✅</div>
+      <h3>已记录，谢谢！</h3>
+      <p>${idx ? "第 " + idx + " 条能播，我们会验证后上架。" : "我们会换一批候选再试。"}</p>
+      <button class="btn" id="fdone" style="margin-top:20px">关闭</button></div>`;
+    $("#fdone").addEventListener("click", closeFeedback);
+  };
+  if (!CONFIG.feedbackEndpoint) { copyText(formatFeedback(payload), "已复制"); done(); return; }
+  fetch(CONFIG.feedbackEndpoint, {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)
+  }).then(() => done()).catch(() => { copyText(formatFeedback(payload), "提交失败，已复制"); done(); });
 }
 
 function bindSheet(opts){
@@ -480,7 +551,7 @@ async function loadLiveConfig(){
     render();
   } catch (e) { /* 静默失败，保留内置地址 */ }
 }
-loadLiveConfig();
+(async () => { await loadTests(); render(); await loadLiveConfig(); })();
 </script>
 </body>
 </html>
