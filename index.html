@@ -134,6 +134,19 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 
 <div class="card" id="result"></div>
 
+<div class="card" id="universal">
+  <h2>通用源 · 不分运营商 <span style="font-size:12px;color:var(--muted);font-weight:400">推荐先试这个</span></h2>
+  <p class="desc">下面这条跟你的宽带是哪家没关系，联通、移动、电信、广电都能用，也不限省份。</p>
+  <div class="urlbox" id="uurl">https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_all.m3u8</div>
+  <div class="meta">
+    <span>约 400 个频道</span>
+    <span>央视 + 卫视</span>
+    <span>每天自动更新</span>
+  </div>
+  <button class="btn" id="ucopy">复制通用源地址</button>
+  <p class="tip">只有央视和卫视，没有省市县地方台，最高 1080p。地方台请看上面按省份查询。</p>
+</div>
+
 <div class="card">
   <h2>怎么填进 app</h2>
   <ol>
@@ -542,6 +555,9 @@ function toast(msg){
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove("show"), 1600);
 }
+
+const ubtn = document.getElementById("ucopy");
+if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById("uurl").textContent.trim()));
 
 render();
 
