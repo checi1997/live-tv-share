@@ -150,11 +150,13 @@ const SOURCES = {
   },
   "浙江-mobile": {
     status: "pending",
-    reason: "移动源只能从移动宽带验证，我们没法远程确认"
+    url: "https://gist.githubusercontent.com/checi1997/e392572891c90ac33e6557e08473f618/raw/live-mobile.txt",
+    reason: "移动源只能从移动宽带访问，我们没法远程确认它是否还有效"
   },
   "浙江-telecom": {
     status: "pending",
-    reason: "电信源是组播，需要自己搭 udpxy 中转才能播"
+    url: "https://gist.githubusercontent.com/checi1997/e392572891c90ac33e6557e08473f618/raw/live-telecom.txt",
+    reason: "电信源是组播地址，需要自己搭 udpxy 中转才能播；没配中转的话填了也不通"
   }
 };
 /* ======================================================== */
@@ -208,9 +210,12 @@ function render(){
     box.innerHTML = `
       <div class="state"><span class="dot d-warn"></span>${who}
         <span class="badge" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">待验证</span></div>
-      <p class="desc">我们有这个源的地址，但<b>没法远程确认它现在还能不能用</b>——${esc(src.reason || "需要当地网络实测")}。</p>
-      <p class="desc" style="margin-top:8px">如果你是${who}的用户，麻烦试一下并告诉我们结果。</p>
-      <button class="btn ghost" id="fb">我去试试 / 提交反馈</button>`;
+      <p class="desc">这个源的地址我们有，但<b>还没有人在对应网络上实测过</b>——${esc(src.reason || "需要当地网络实测")}。</p>
+      ${src.url ? `<div class="urlbox">${esc(src.url)}</div>
+      <button class="btn" id="copy">复制地址（未验证）</button>` : ""}
+      <p class="desc" style="margin-top:10px">${src.url ? "填进 app 试试，能用或者不能用，都欢迎告诉我们结果。" : "如果有地址，欢迎提交给我们验证。"}</p>
+      <button class="btn ghost" id="fb">能播 / 不能播，我要反馈</button>`;
+    if (src.url) $("#copy").addEventListener("click", () => copyText(src.url));
     $("#fb").addEventListener("click", openFeedback);
     return;
   }
