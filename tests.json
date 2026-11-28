@@ -46,9 +46,6 @@
    ]
   },
   "内蒙古": {
-   "telecom": [
-    "http://0/0.m3u8"
-   ],
    "unicom": [
     "http://1.180.237.9/live.aishang.ctlcdn.com/00000110240127_1/encoder/0/playlist.m3u8",
     "http://1.180.237.9/live.aishang.ctlcdn.com/00000110240244_1/encoder/0/playlist.m3u8",
@@ -114,7 +111,6 @@
   },
   "安徽": {
    "guangdian": [
-    "http://0/0.m3u8",
     "http://kid.hfcatv.com.cn:13164/playurl?playtype=live&protocol=hls&accesstoken=R5EFD9A23U30925030K773598BAIC7F7E2B7PBM3000EC4V0Z53085W161DE208E5ADA1F0&playtoken=ABCDEFGH&verifycode=2000001210&rate=org&programid=4200000185.m3u8",
     "http://kid.hfcatv.com.cn:13164/playurl?playtype=live&protocol=hls&accesstoken=R5EFD9A23U30925030K773598BAIC7F7E2B7PBM3000EC4V0Z53085W161DE208E5ADA1F0&playtoken=ABCDEFGH&verifycode=2000001210&rate=org&programid=4200000133.m3u8",
     "http://kid.hfcatv.com.cn:13164/playurl?playtype=live&protocol=hls&accesstoken=R5EFD9A23U30925030K773598BAIC7F7E2B7PBM3000EC4V0Z53085W161DE208E5ADA1F0&playtoken=ABCDEFGH&verifycode=2000001210&rate=org&programid=4200000124.m3u8",
@@ -136,14 +132,6 @@
     "http://120.210.193.151:8006/120000001003/live/program/_ahbyfh-1_/live/cctv4sd/index.m3u8",
     "http://120.210.193.151:8006/120000001003/live/program/_ahbyfh-1_/live/cctv5hd/index.m3u8",
     "http://120.210.193.151:8006/120000001003/live/program/_ahbyfh-1_/live/cctv6hd8m/index.m3u8"
-   ],
-   "unicom": [
-    "http://10.255.126.3:8006/AHBKLIVE/00000001000000050000000000000152",
-    "http://10.255.126.3:8006/AHBKLIVE/00000001000000050000000000000477",
-    "http://10.255.126.3:8006/AHBKLIVE/00000001000000050000000000000487",
-    "http://10.255.126.3:8006/AHBKLIVE/00000001000000050000000000000573",
-    "http://10.255.126.3:8006/AHBKLIVE/00000001000000050000000000000481",
-    "http://10.255.126.3:8006/AHBKLIVE/11111120220816000000000000000005"
    ]
   },
   "山东": {
@@ -164,7 +152,6 @@
     "http://150.138.8.143/00/SNM/CHANNEL00000316/index.m3u8"
    ],
    "unicom": [
-    "http://2/2.m3u8",
     "http://27.223.123.247/PLTV/88888888/224/3221226297/10000100000000060000000000446696_0.smil",
     "http://27.223.123.247/PLTV/88888888/224/3221226303/10000100000000060000000000446692_0.smil"
    ]
@@ -341,14 +328,6 @@
     "http://httpdvb.slave.ttcatv.tv:13164/playurl?playtype=live&protocol=hls&accesstoken=R5E03E8B3U31901110K77751E76I853CE172PBM3231086V1044EZ33519WE5878B1D031&playtoken=ABCDEFGHIGK&programid=4200000002.m3u8",
     "http://httpdvb.slave.ttcatv.tv:13164/playurl?playtype=live&protocol=hls&accesstoken=R5E03E8B3U31901110K77751E76I853CE172PBM3231086V1044EZ33519WE5878B1D031&playtoken=ABCDEFGHIGK&programid=4200000003.m3u8",
     "http://httpdvb.slave.ttcatv.tv:13164/playurl?playtype=live&protocol=hls&accesstoken=R5E03E8B3U31901110K77751E76I853CE172PBM3231086V1044EZ33519WE5878B1D031&playtoken=ABCDEFGHIGK&programid=4200000004.m3u8"
-   ],
-   "telecom": [
-    "http://10.255.128.136/PLTV/88888888/224/3221225633/10000100000000060000000000000170_0.smil/index.m3u8?fmt=ts2hls",
-    "http://10.255.128.136/PLTV/88888888/224/3221225634/10000100000000060000000000000171_0.smil/index.m3u8?fmt=ts2hls",
-    "http://10.255.128.136/PLTV/88888888/224/3221225635/10000100000000060000000000000172_0.smil/index.m3u8?fmt=ts2hls",
-    "http://10.255.128.136/PLTV/88888888/224/3221225661/10000100000000060000000000000198_0.smil/index.m3u8?fmt=ts2hls",
-    "http://10.255.128.136/PLTV/88888888/224/3221226245/10000100000000060000000000801384_0.smil/index.m3u8?fmt=ts2hls",
-    "http://10.255.128.136/PLTV/88888888/224/3221226271/10000100000000060000000000801385_0.smil/index.m3u8?fmt=ts2hls"
    ],
    "mobile": [
     "http://111.0.27.27/tlivecloud-cdn.ysp.cctv.cn/001/2000210103.m3u8",
