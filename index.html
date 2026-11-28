@@ -76,6 +76,41 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
   transition:.25s;pointer-events:none;z-index:99;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---- 反馈弹层 ---- */
+.mask{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
+  align-items:flex-end;justify-content:center;z-index:100;padding:0;
+}
+.mask.show{display:flex}
+@media(min-width:600px){.mask{align-items:center;padding:20px}}
+.sheet{
+  background:var(--card);width:100%;max-width:520px;border-radius:16px 16px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;
+  animation:up .22s ease;
+}
+@media(min-width:600px){.sheet{border-radius:16px}}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{font-size:17px;font-weight:650;margin-bottom:4px}
+.sheet .fsub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{font-size:12.5px;color:var(--muted);margin-bottom:6px;display:block}
+.field input[type=text],.field textarea{
+  width:100%;padding:11px 12px;font-size:15px;border-radius:9px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;
+}
+.field textarea{resize:vertical;min-height:64px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{
+  padding:10px 4px;text-align:center;border:1px solid var(--line);border-radius:9px;
+  font-size:14px;cursor:pointer;user-select:none;color:var(--ink);background:var(--card);
+}
+.chip[aria-checked="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);font-weight:600}
+.sheet .row{display:flex;gap:10px;margin-top:18px}
+.sheet .row .btn{margin-top:0}
+.sheet .row .btn.ghost{flex:0 0 34%}
+.done{text-align:center;padding:24px 8px}
+.done .big{font-size:38px;line-height:1;margin-bottom:12px}
+.done p{color:var(--muted);font-size:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -131,12 +166,17 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
   <span style="font-size:12px">本站仅整理公开可访问的地址，不托管、不转播任何音视频内容</span>
 </footer>
 
+<div class="mask" id="mask">
+  <div class="sheet" id="sheet"></div>
+</div>
+
 <div class="toast" id="toast">已复制</div>
 
 <script>
 /* ================= 配置区（要改就改这里） ================= */
 const CONFIG = {
-  feedbackUrl: "",          // 反馈表单地址（金数据/腾讯问卷），留空则只复制选择
+  // 反馈提交接口（POST JSON）。留空时退化为"复制反馈内容"模式
+  feedbackEndpoint: "",
   version: "2026-11-28"     // 当前期次，换期时同步更新 SOURCES 里的地址
 };
 
@@ -232,9 +272,115 @@ function render(){
   $("#fb2").addEventListener("click", openFeedback);
 }
 
+let fbResult = "能播，正常";
+
 function openFeedback(){
-  if (CONFIG.feedbackUrl) { window.open(CONFIG.feedbackUrl, "_blank"); return; }
-  copyText(`${curProv} / ${ISP_NAME[curIsp]}`, "已复制你的选择，反馈表单待配置");
+  const who = `${curProv} · ${ISP_NAME[curIsp]}`;
+  fbResult = "能播，正常";
+  $("#sheet").innerHTML = `
+    <h3>反馈：${esc(who)}</h3>
+    <p class="fsub">花 10 秒，帮我们确认这个源到底能不能用。</p>
+
+    <div class="field">
+      <label>播放结果</label>
+      <div class="chips" id="fres">
+        <div class="chip" data-v="能播，正常" aria-checked="true">能播</div>
+        <div class="chip" data-v="能播但卡顿" aria-checked="false">能播但卡</div>
+        <div class="chip" data-v="不能播" aria-checked="false">不能播</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>用什么设备（选填）</label>
+      <input type="text" id="fdev" placeholder="例如：小米电视 / 手机 / 电视盒子">
+    </div>
+
+    <div class="field">
+      <label>联系方式（选填，有更新时通知你）</label>
+      <input type="text" id="fcon" placeholder="微信或邮箱，不填也行">
+    </div>
+
+    <div class="field">
+      <label>补充说明（选填）</label>
+      <textarea id="fnote" placeholder="例如：能播但只有 720p / 有几个台放不出来"></textarea>
+    </div>
+
+    <div class="row">
+      <button class="btn ghost" id="fcancel">取消</button>
+      <button class="btn" id="fsubmit">提交反馈</button>
+    </div>`;
+
+  $("#fres").querySelectorAll(".chip").forEach(c => {
+    c.addEventListener("click", () => {
+      $("#fres").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-checked","false"));
+      c.setAttribute("aria-checked","true");
+      fbResult = c.dataset.v;
+    });
+  });
+  $("#fcancel").addEventListener("click", closeFeedback);
+  $("#fsubmit").addEventListener("click", submitFeedback);
+  $("#mask").classList.add("show");
+}
+
+function closeFeedback(){
+  $("#mask").classList.remove("show");
+}
+
+function submitFeedback(){
+  const payload = {
+    province: curProv,
+    isp: ISP_NAME[curIsp],
+    result: fbResult,
+    device: ($("#fdev").value || "").trim(),
+    contact: ($("#fcon").value || "").trim(),
+    note: ($("#fnote").value || "").trim(),
+    page: CONFIG.version,
+    ua: navigator.userAgent.slice(0, 160),
+    ts: new Date().toISOString()
+  };
+
+  const send = () => {
+    if (CONFIG.feedbackEndpoint) {
+      return fetch(CONFIG.feedbackEndpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      }).then(r => { if (!r.ok) throw new Error(r.status); });
+    }
+    // 没配接口时的兜底：把内容整理好复制给用户，让他手动发
+    return Promise.reject(new Error("no-endpoint"));
+  };
+
+  send()
+    .then(() => showDone(true))
+    .catch(err => {
+      if (err.message === "no-endpoint") { copyText(formatFeedback(payload), "反馈已复制"); showDone(false); }
+      else { showDone(false, err.message); }
+    });
+}
+
+function formatFeedback(p) {
+  return [
+    `【IPTV反馈】${p.province}·${p.isp}`,
+    `结果：${p.result}`,
+    p.device ? `设备：${p.device}` : "",
+    p.note ? `说明：${p.note}` : "",
+    p.contact ? `联系：${p.contact}` : "",
+    `期次：${p.page}`
+  ].filter(Boolean).join("\n");
+}
+
+function showDone(ok, err){
+  $("#sheet").innerHTML = `
+    <div class="done">
+      <div class="big">${ok ? "✅" : "📋"}</div>
+      <h3>${ok ? "已收到，谢谢！" : "反馈已复制"}</h3>
+      <p>${ok
+        ? "你的反馈会帮到同省的用户。"
+        : "把复制的内容发给我们即可（反馈通道正在配置）。"}</p>
+      <button class="btn" id="fdone" style="margin-top:20px">关闭</button>
+    </div>`;
+  $("#fdone").addEventListener("click", closeFeedback);
 }
 
 function copyText(text, msg){
