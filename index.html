@@ -310,9 +310,7 @@ function render(){
     ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>
-    <p class="tip" style="margin-top:14px">候选中转都不行？可以先复制<a href="${UNIVERSAL_URL}" target="_blank" rel="noopener" style="color:var(--brand)">通用源</a>看央视和卫视（约 400 个台，任何宽带都能用，没有地方台）。</p>`;
-  const uc2 = $("#ucopy2");
-  if (uc2) uc2.addEventListener("click", () => copyText(UNIVERSAL_URL, "已复制通用源"));
+`;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
   if (cands.length) $("#ftest").addEventListener("click", () => openTest(cands));
