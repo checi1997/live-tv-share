@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IPTV 直播源查询 · 按省份和运营商查可用源</title>
-<meta name="description" content="选择你的省份和宽带运营商，查询对应的 IPTV 直播源地址，支持影视仓 / NewBox / TVBox。">
+<meta name="description" content="选择你的省份和宽带运营商，查询对应的 IPTV 直播源地址。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f6feb'/><path d='M8 12h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z' fill='%23fff'/><circle cx='22' cy='11' r='3' fill='%23fff'/><path d='M12 8l3 3M18 7l2 4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/></svg>">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -82,7 +82,7 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 
 <header>
   <h1>IPTV 直播源查询</h1>
-  <p class="sub">选择你的省份和宽带运营商，拿到对应的直播源地址。适用于影视仓 / NewBox / TVBox。</p>
+  <p class="sub">选择你的省份和宽带运营商，拿到对应的直播源地址，填进 app 即可使用。</p>
 </header>
 
 <div class="card">
@@ -100,14 +100,14 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 <div class="card" id="result"></div>
 
 <div class="card">
-  <h2>怎么填进播放器</h2>
+  <h2>怎么填进 app</h2>
   <ol>
-    <li>打开 NewBox / 影视仓，进入「设置」</li>
+    <li>打开 app，进入「设置」</li>
     <li>找到「直播源」或「自定义直播源」</li>
     <li>把上面复制的地址粘贴进去，保存</li>
     <li>回到主界面，进入「直播」即可看到频道</li>
   </ol>
-  <p class="tip">NewBox 填的是 TXT 格式的地址；影视仓的「配置地址」是点播源，两者不是一回事，别填错位置。</p>
+  <p class="tip">这里对应的是「直播源」这一项。有的 app 把点播和直播分开设置，别填错位置。</p>
 </div>
 
 <div class="card">
@@ -191,7 +191,7 @@ function render(){
   if (src && src.status === "ok") {
     box.innerHTML = `
       <div class="state"><span class="dot d-ok"></span>${who}<span class="badge">已验证可用</span></div>
-      <p class="desc">把下面这条地址填进 NewBox 的「直播源」。</p>
+      <p class="desc">把下面这条地址填进 app 的「直播源」。</p>
       <div class="urlbox">${esc(src.url)}</div>
       <div class="meta">
         <span>${src.channels} 个频道</span>
