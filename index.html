@@ -147,6 +147,15 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
   <p class="tip">只有央视和卫视，没有省市县地方台，最高 1080p。地方台请看上面按省份查询。</p>
 </div>
 
+<div class="card" id="k4">
+  <h2>4K 频道 · 不分运营商 <span style="font-size:12px;color:var(--muted);font-weight:400">实测 3840×2160</span></h2>
+  <p class="desc">下面这几条直连电视台 CDN，跟你的宽带是哪家无关，联通/移动/电信/广电都能试。</p>
+  <div class="urlbox" id="k4url">https://checi1997.github.io/live-tv-share/4k-direct.txt</div>
+  <div class="meta"><span>浙江卫视4K · 50fps</span><span>湖南卫视4K</span><span>苏州4K</span></div>
+  <button class="btn" id="k4copy">复制 4K 源地址</button>
+  <p class="tip">4K 码率高（25–40 Mbps），电视建议走网线或 5GHz Wi-Fi；播不动的话换 1080p 的台。</p>
+</div>
+
 <div class="card">
   <h2>怎么填进 app</h2>
   <ol>
@@ -562,6 +571,8 @@ function toast(msg){
 
 const ubtn = document.getElementById("ucopy");
 if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById("uurl").textContent.trim()));
+const k4btn = document.getElementById("k4copy");
+if (k4btn) k4btn.addEventListener("click", () => copyText(document.getElementById("k4url").textContent.trim()));
 
 render();
 
