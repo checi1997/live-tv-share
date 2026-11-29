@@ -313,8 +313,10 @@ function render(){
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
       <p class="desc" style="margin-bottom:8px">网页测不出来？下载本机工具，在你自己的电脑上跑一遍：</p>
       <a class="btn ghost" style="text-decoration:none;display:block;text-align:center" href="https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-win64.exe">下载 Windows 版</a>
-      <a class="btn ghost" style="text-decoration:none;display:block;text-align:center;margin-top:8px" href="https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-mac-arm64">下载 Mac 版</a>
-      <p class="tip">双击运行，按提示输入省份和运营商。Windows 首次运行可能提示"已保护你的电脑"，点「更多信息 → 仍要运行」。</p>
+      <p class="tip">Windows：双击运行。若提示"已保护你的电脑"，点「更多信息 → 仍要运行」。</p>
+      <p class="desc" style="margin-top:12px;margin-bottom:6px"><b>Mac：</b>打开「终端」App，粘贴下面这行回车（会自动下载并运行）：</p>
+      <div class="urlbox" style="font-size:11px">curl -L https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-mac-universal -o ~/prober && chmod +x ~/prober && xattr -d com.apple.quarantine ~/prober 2>/dev/null; ~/prober</div>
+      <p class="tip">Mac 直接双击下载的文件会打不开——这是系统对未知程序的保护，所以用上面的命令方式。</p>
     </div>
 `;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
