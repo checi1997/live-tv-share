@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -347,10 +348,20 @@ func tsStats(buf []byte, off int) (valid, video int) {
 }
 
 func report(prov, isp string, results []Result) error {
+	good := make([]string, 0, len(results))
+	for _, r := range results {
+		if r.Verdict == "可播放" {
+			good = append(good, r.URL)
+			if len(good) >= 20 {
+				break
+			}
+		}
+	}
 	body := map[string]any{
 		"province": prov,
 		"isp":      isp,
 		"result":   "本机探测：" + summary(results),
+		"url":      strings.Join(good, "\n"),
 		"note":     "来自 tvsim-prober",
 		"page":     time.Now().Format("2006-01-02"),
 		"ts":       time.Now().UTC().Format(time.RFC3339),
@@ -382,8 +393,22 @@ func summary(results []Result) string {
 	return fmt.Sprintf("%d 条中 %d 条可播放", len(results), good)
 }
 
+func saveDir() string {
+	if home, err := os.UserHomeDir(); err == nil {
+		d := filepath.Join(home, "Desktop")
+		if st, err := os.Stat(d); err == nil && st.IsDir() {
+			return d
+		}
+		if st, err := os.Stat(home); err == nil && st.IsDir() {
+			return home
+		}
+	}
+	return "."
+}
+
 func save(prov, isp string, results []Result) {
-	name := fmt.Sprintf("%s_%s_测试结果.txt", prov, isp)
+	name := filepath.Join(saveDir(), fmt.Sprintf("%s_%s_测试结果_%s.txt",
+		prov, isp, time.Now().Format("0102_1504")))
 	var b strings.Builder
 	b.WriteString(fmt.Sprintf("# %s %s 本机测试结果\n", prov, isp))
 	b.WriteString(fmt.Sprintf("# 时间：%s\n\n", time.Now().Format("2006-01-02 15:04:05")))
@@ -392,8 +417,14 @@ func save(prov, isp string, results []Result) {
 			b.WriteString(r.URL + "\n")
 		}
 	}
+	abs, _ := filepath.Abs(name)
 	if err := os.WriteFile(name, []byte(b.String()), 0644); err == nil {
-		fmt.Printf("\n可用的地址已保存到：%s\n", name)
+		fmt.Printf("\n可用的地址已保存到：\n  %s\n", abs)
+		if good := strings.Count(b.String(), "http"); good == 0 {
+			fmt.Println("  （这次没有测到可用地址，文件里只有表头）")
+		}
+	} else {
+		fmt.Printf("\n保存失败：%v\n", err)
 	}
 }
 
