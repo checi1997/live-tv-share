@@ -28,6 +28,7 @@ const (
 	UA           = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) tvsim-prober/1.0"
 	configURL    = "https://checi1997.github.io/live-tv-share/tests.json"
 	reportURL    = "https://www.apangmao.top/fb/"
+	listBase     = "https://checi1997.github.io/live-tv-share/prober/lists/"
 	readLimit    = 512 * 1024
 	requestLimit = 12 * time.Second
 )
@@ -40,6 +41,11 @@ var client = &http.Client{
 		}
 		return nil
 	},
+}
+
+var provSlug = map[string]string{
+	"湖南": "hunan", "天津": "tianjin", "山西": "shanxi",
+	"青海": "qinghai", "广东": "guangdong", "河南": "henan", "重庆": "chongqing",
 }
 
 type Config struct {
@@ -76,21 +82,41 @@ func main() {
 		return
 	}
 
-	fmt.Printf("\n正在获取 %s%s 的候选地址…\n", *prov, *isp)
-	urls, err := candidates(*prov, key)
-	if err != nil {
-		fmt.Printf("获取失败：%v\n", err)
-		fmt.Println("请检查网络能否访问 github.io。")
-		pause(reader)
-		return
+	fmt.Printf("\n正在获取 %s%s 的地址清单…\n", *prov, *isp)
+
+	mode := "候选"
+	urls, err := fullList(*prov, key)
+	if err != nil || len(urls) == 0 {
+		urls, err = candidates(*prov, key)
+		if err != nil {
+			fmt.Printf("获取失败：%v\n", err)
+			fmt.Println("请检查网络能否访问 github.io。")
+			pause(reader)
+			return
+		}
+	} else {
+		mode = "完整"
 	}
+
 	if len(urls) == 0 {
-		fmt.Printf("\n%s%s 目前没有候选地址。\n", *prov, *isp)
+		fmt.Printf("\n%s%s 目前没有地址清单。\n", *prov, *isp)
 		pause(reader)
 		return
 	}
 
-	fmt.Printf("拿到 %d 条候选，开始测试（每条最多 12 秒）…\n\n", len(urls))
+	if mode == "完整" {
+		fmt.Printf("找到完整清单 %d 条。\n", len(urls))
+		fmt.Print("要测全部吗？测完整清单能直接生成这个省的源，但耗时较长。（y=全部 / 回车=只测前 20 条）：")
+		ans, _ := reader.ReadString('\n')
+		if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(ans)), "y") {
+			if len(urls) > 20 {
+				urls = urls[:20]
+			}
+			mode = "抽样"
+		}
+	}
+
+	fmt.Printf("\n拿到 %d 条（%s），开始测试（每条最多 12 秒）…\n\n", len(urls), mode)
 	results := make([]Result, 0, len(urls))
 	for i, u := range urls {
 		fmt.Printf("\r  [%d/%d] 测试中…", i+1, len(urls))
@@ -193,6 +219,41 @@ func candidates(prov, isp string) ([]string, error) {
 		return m[isp], nil
 	}
 	return nil, nil
+}
+
+// fullList 尝试获取该省份的完整频道清单（由用户提供的组播文件整理而来）
+func fullList(prov, isp string) ([]string, error) {
+	slug, ok := provSlug[prov]
+	if !ok {
+		return nil, nil
+	}
+	u := listBase + slug + "_" + isp + ".txt"
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, "GET", u, nil)
+	req.Header.Set("User-Agent", UA)
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4*1024*1024))
+	var out []string
+	for _, line := range strings.Split(string(body), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") || !strings.Contains(line, ",") {
+			continue
+		}
+		parts := strings.SplitN(line, ",", 2)
+		u := strings.TrimSpace(parts[1])
+		if strings.HasPrefix(u, "http") {
+			out = append(out, u)
+		}
+	}
+	return out, nil
 }
 
 func probe(raw string) Result {
@@ -352,7 +413,7 @@ func report(prov, isp string, results []Result) error {
 	for _, r := range results {
 		if r.Verdict == "可播放" {
 			good = append(good, r.URL)
-			if len(good) >= 20 {
+			if len(good) >= 300 {
 				break
 			}
 		}
