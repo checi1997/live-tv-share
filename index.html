@@ -398,7 +398,7 @@ function render(){
       <p class="desc">这份清单来自本省运营商的 IPTV 组播，<b>只有本省、本运营商的宽带能用</b>，外省访问不到。</p>
       <div class="urlbox">${esc(listUrl)}</div>
       <button class="btn" id="lcopy">复制地址</button>
-      <p class="tip">我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。不行的话请用下面本机工具帮你测。</p>
+      <p class="tip">清单抓取于 2026-11-29。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
       <p class="tip" style="margin-top:10px">都试过还是不行？<a href="#help" style="color:var(--brand);font-weight:600">让工具在你电脑上测一遍</a></p>`;
     $("#lcopy").addEventListener("click", () => copyText(listUrl));
     return;
