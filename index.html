@@ -157,12 +157,15 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 </div>
 
 <div class="card" id="relay">
-  <h2>第三方中转源 · 149 个频道 <span style="font-size:12px;color:var(--muted);font-weight:400">含 8 个 4K</span></h2>
-  <p class="desc">这批源由第三方服务器中转，<b>任何运营商都能访问</b>，不占你的网络。但它是别人提供的，随时可能失效或限速。</p>
-  <div class="urlbox" id="rurl">https://checi1997.github.io/live-tv-share/relay-gd.txt</div>
-  <div class="meta"><span>4K ×8：CCTV-4K · 爱上4K · 北京/东方/广东/深圳卫视4K</span></div>
-  <button class="btn" id="rcopy">复制第三方源地址</button>
-  <p class="tip">4K 逐条复测均 3/3 成功。若某天全部失效，说明提供方关停了，属正常。</p>
+  <h2>第三方中转源 · 两条线路 <span style="font-size:12px;color:var(--muted);font-weight:400">共 15 个 4K</span></h2>
+  <p class="desc">这批源由第三方服务器中转，<b>任何运营商都能访问</b>，不占你的网络。两条线路内容相近，一条失效可以换另一条。都是别人提供的，可能随时关停。</p>
+  <div class="urlbox" id="rurl">https://checi1997.github.io/live-tv-share/relay-hn.txt</div>
+  <div class="meta"><span>湖南线路 · 129 个台 · 7 个 4K</span></div>
+  <button class="btn" id="rcopy">复制湖南线路</button>
+  <div class="urlbox" id="rurl2" style="margin-top:10px">https://checi1997.github.io/live-tv-share/relay-gd.txt</div>
+  <div class="meta"><span>广东线路 · 151 个台 · 8 个 4K</span></div>
+  <button class="btn ghost" id="rcopy2">复制广东线路</button>
+  <p class="tip">4K 逐条两次复测均通过。若某天全部失效，说明提供方关停了，属正常。</p>
 </div>
 
 <div class="card">
@@ -587,6 +590,8 @@ const k4btn = document.getElementById("k4copy");
 if (k4btn) k4btn.addEventListener("click", () => copyText(document.getElementById("k4url").textContent.trim()));
 const rbtn = document.getElementById("rcopy");
 if (rbtn) rbtn.addEventListener("click", () => copyText(document.getElementById("rurl").textContent.trim()));
+const rbtn2 = document.getElementById("rcopy2");
+if (rbtn2) rbtn2.addEventListener("click", () => copyText(document.getElementById("rurl2").textContent.trim()));
 
 render();
 
