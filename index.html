@@ -310,6 +310,12 @@ function render(){
     ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+      <p class="desc" style="margin-bottom:8px">网页测不出来？下载本机工具，在你自己的电脑上跑一遍：</p>
+      <a class="btn ghost" style="text-decoration:none;display:block;text-align:center" href="https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-win64.exe">下载 Windows 版</a>
+      <a class="btn ghost" style="text-decoration:none;display:block;text-align:center;margin-top:8px" href="https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-mac-arm64">下载 Mac 版</a>
+      <p class="tip">双击运行，按提示输入省份和运营商。Windows 首次运行可能提示"已保护你的电脑"，点「更多信息 → 仍要运行」。</p>
+    </div>
 `;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
