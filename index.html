@@ -147,27 +147,6 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
   <p class="tip">只有央视和卫视，没有省市县地方台，最高 1080p。地方台请看上面按省份查询。</p>
 </div>
 
-<div class="card" id="k4">
-  <h2>4K 频道 · 不分运营商 <span style="font-size:12px;color:var(--muted);font-weight:400">实测 3840×2160</span></h2>
-  <p class="desc">下面这几条直连电视台 CDN，跟你的宽带是哪家无关，联通/移动/电信/广电都能试。</p>
-  <div class="urlbox" id="k4url">https://checi1997.github.io/live-tv-share/4k-direct.txt</div>
-  <div class="meta"><span>浙江卫视4K · 50fps</span><span>湖南卫视4K</span><span>苏州4K</span></div>
-  <button class="btn" id="k4copy">复制 4K 源地址</button>
-  <p class="tip">4K 码率高（25–40 Mbps），电视建议走网线或 5GHz Wi-Fi；播不动的话换 1080p 的台。</p>
-</div>
-
-<div class="card" id="relay">
-  <h2>第三方中转源 · 两条线路 <span style="font-size:12px;color:var(--muted);font-weight:400">共 15 个 4K</span></h2>
-  <p class="desc">这批源由第三方服务器中转，<b>任何运营商都能访问</b>，不占你的网络。两条线路内容相近，一条失效可以换另一条。都是别人提供的，可能随时关停。</p>
-  <div class="urlbox" id="rurl">https://checi1997.github.io/live-tv-share/relay-hn.txt</div>
-  <div class="meta"><span>湖南线路 · 129 个台 · 7 个 4K</span></div>
-  <button class="btn" id="rcopy">复制湖南线路</button>
-  <div class="urlbox" id="rurl2" style="margin-top:10px">https://checi1997.github.io/live-tv-share/relay-gd.txt</div>
-  <div class="meta"><span>广东线路 · 151 个台 · 8 个 4K</span></div>
-  <button class="btn ghost" id="rcopy2">复制广东线路</button>
-  <p class="tip">4K 逐条两次复测均通过。若某天全部失效，说明提供方关停了，属正常。</p>
-</div>
-
 <div class="card">
   <h2>怎么填进 app</h2>
   <ol>
@@ -238,8 +217,6 @@ const SOURCES = {
   }
 };
 /* ======================================================== */
-
-const PROV_IN_RELAY = {"广东": 25};
 
 const UNIVERSAL_URL = "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_all.m3u8";
 
@@ -329,7 +306,6 @@ function render(){
       ? `<p class="desc">我们找到了 <b>${allCands.length} 条</b>这个组合的候选地址，但都没法远程验证。你在自己网络上试一下，能播就告诉我们——验通了就变成正式源。</p>`
       : `<p class="desc">这个组合连候选地址都没有。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>`}
     ${khint}
-    ${PROV_IN_RELAY[curProv] ? `<p class="desc" style="margin-top:8px">另外，「<a href="#relay" style="color:var(--brand)">第三方中转源</a>」里有 ${PROV_IN_RELAY[curProv]} 个${esc(curProv)}地方台，不用测试直接能看。</p>` : ""}
     ${cands.length ? `<button class="btn" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
     ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
@@ -586,12 +562,6 @@ function toast(msg){
 
 const ubtn = document.getElementById("ucopy");
 if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById("uurl").textContent.trim()));
-const k4btn = document.getElementById("k4copy");
-if (k4btn) k4btn.addEventListener("click", () => copyText(document.getElementById("k4url").textContent.trim()));
-const rbtn = document.getElementById("rcopy");
-if (rbtn) rbtn.addEventListener("click", () => copyText(document.getElementById("rurl").textContent.trim()));
-const rbtn2 = document.getElementById("rcopy2");
-if (rbtn2) rbtn2.addEventListener("click", () => copyText(document.getElementById("rurl2").textContent.trim()));
 
 render();
 
