@@ -236,6 +236,8 @@ const SOURCES = {
 };
 /* ======================================================== */
 
+const PROV_IN_RELAY = {"广东": 25};
+
 const UNIVERSAL_URL = "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_all.m3u8";
 
 const PROVINCES = ["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆"];
@@ -324,6 +326,7 @@ function render(){
       ? `<p class="desc">我们找到了 <b>${allCands.length} 条</b>这个组合的候选地址，但都没法远程验证。你在自己网络上试一下，能播就告诉我们——验通了就变成正式源。</p>`
       : `<p class="desc">这个组合连候选地址都没有。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>`}
     ${khint}
+    ${PROV_IN_RELAY[curProv] ? `<p class="desc" style="margin-top:8px">另外，「<a href="#relay" style="color:var(--brand)">第三方中转源</a>」里有 ${PROV_IN_RELAY[curProv]} 个${esc(curProv)}地方台，不用测试直接能看。</p>` : ""}
     ${cands.length ? `<button class="btn" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
     ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
