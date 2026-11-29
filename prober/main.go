@@ -105,15 +105,12 @@ func main() {
 	}
 
 	if mode == "完整" {
-		fmt.Printf("找到完整清单 %d 条。\n", len(urls))
-		fmt.Print("要测全部吗？测完整清单能直接生成这个省的源，但耗时较长。（y=全部 / 回车=只测前 20 条）：")
-		ans, _ := reader.ReadString('\n')
-		if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(ans)), "y") {
-			if len(urls) > 20 {
-				urls = urls[:20]
-			}
-			mode = "抽样"
+		est := len(urls) * 4 / 60
+		if est < 1 {
+			est = 1
 		}
+		fmt.Printf("找到完整清单 %d 条，将全部测试（约 %d 分钟）。\n", len(urls), est)
+		fmt.Println("中途可以按 Ctrl+C 停止。")
 	}
 
 	fmt.Printf("\n拿到 %d 条（%s），开始测试（每条最多 12 秒）…\n\n", len(urls), mode)

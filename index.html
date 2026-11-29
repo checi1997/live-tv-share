@@ -316,6 +316,18 @@ const SOURCES = {
 };
 /* ======================================================== */
 
+// 本省专用清单（由用户提供的组播文件整理，只有本省本网能用）
+const LOCAL_LISTS = {
+  "湖南-telecom": "hunan_telecom",
+  "广东-telecom": "guangdong_telecom",
+  "河南-unicom":  "henan_unicom",
+  "山西-unicom":  "shanxi_unicom",
+  "重庆-unicom":  "chongqing_unicom",
+  "天津-unicom":  "tianjin_unicom",
+  "青海-telecom": "qinghai_telecom"
+};
+const LIST_BASE = "https://checi1997.github.io/live-tv-share/prober/lists/";
+
 const UNIVERSAL_URL = "https://raw.githubusercontent.com/best-fan/iptv-sources/master/cn_all.m3u8";
 
 const PROVINCES = ["北京","天津","河北","山西","内蒙古","辽宁","吉林","黑龙江","上海","江苏","浙江","安徽","福建","江西","山东","河南","湖北","湖南","广东","广西","海南","重庆","四川","贵州","云南","西藏","陕西","甘肃","青海","宁夏","新疆"];
@@ -374,6 +386,21 @@ function render(){
       <button class="btn" id="copy">复制地址</button>
       <p class="tip">这条地址 30 天后失效，到期回来这里取新的。</p>`;
     $("#copy").addEventListener("click", () => copyText(src.url));
+    return;
+  }
+
+  const slug = LOCAL_LISTS[`${curProv}-${curIsp}`];
+  if (slug) {
+    const listUrl = LIST_BASE + slug + ".txt";
+    box.innerHTML = `
+      <div class="state"><span class="dot d-ok"></span>${who}
+        <span class="badge" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">本省专用</span></div>
+      <p class="desc">这份清单来自本省运营商的 IPTV 组播，<b>只有本省、本运营商的宽带能用</b>，外省访问不到。</p>
+      <div class="urlbox">${esc(listUrl)}</div>
+      <button class="btn" id="lcopy">复制地址</button>
+      <p class="tip">我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。不行的话请用下面本机工具帮你测。</p>
+      <p class="tip" style="margin-top:10px">都试过还是不行？<a href="#help" style="color:var(--brand);font-weight:600">让工具在你电脑上测一遍</a></p>`;
+    $("#lcopy").addEventListener("click", () => copyText(listUrl));
     return;
   }
 
