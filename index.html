@@ -316,6 +316,24 @@ const SOURCES = {
 };
 /* ======================================================== */
 
+// 其他用户实测可播的地址（来自反馈回传，直接可用，不必再测）
+const USER_VERIFIED = {
+  "北京-mobile": [
+    "http://otttv.bj.chinamobile.com/PLTV/88888888/224/3221226895/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EI0Rkc6neBYgfpoJ1yud8Fw%7E_eNUbgU9sJGUcVVduOMKhafLvQUgE_zlz_7pvDimJNPpqgHe3PQ5GNQoO-yUgA8C%2CEND",
+    "http://otttv.bj.chinamobile.com/PLTV/88888888/224/3221226893/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7EcnoJZd_sZxCC6bZYZh4R6g%7EtP4-l0lmSfjwLWEfK_el1vH_mv-s1zo4AQJwdedaVwG9xkuFTDg8J26cwOrNJzn20BErrHdLhuZ9EzLUCD3PMW-OMx4MGteHV2vLeW6BqoY%2CEND",
+    "http://otttv.bj.chinamobile.com/PLTV/88888888/224/3221226470/1.m3u8?GuardEncType=2&accountinfo=%7E%7EV2.0%7E0wP1dRMt9qCzHdvA65wh1w%7E_eNUbgU9sJGUcVVduOMKhafLvQUgE_zlz_7pvDimJNMcuN2HH7RLPyPHWOUWhSMk%2CEND"
+  ],
+  "山东-mobile": [
+    "http://223.99.186.132:6410/shandong_cabletv.live.zte.com/223.99.253.7:8081/00/SNM/CHANNEL00000012/index.m3u8"
+  ],
+  "山东-unicom": [
+    "http://27.223.123.247/PLTV/88888888/224/3221226297/10000100000000060000000000446696_0.smil"
+  ],
+  "北京-unicom": [
+    "http://61.148.223.18:8888/newlive/live/hls/2/live.m3u8"
+  ]
+};
+
 // 本省专用清单（由用户提供的组播文件整理，只有本省本网能用）
 const LOCAL_LISTS = {
   "湖南-telecom": "hunan_telecom",
@@ -386,6 +404,30 @@ function render(){
       <button class="btn" id="copy">复制地址</button>
       <p class="tip">这条地址 30 天后失效，到期回来这里取新的。</p>`;
     $("#copy").addEventListener("click", () => copyText(src.url));
+    return;
+  }
+
+  const uv = USER_VERIFIED[`${curProv}-${curIsp}`];
+  if (uv && uv.length) {
+    const rows = uv.map((u, i) => `
+      <div class="urlbox" style="margin-top:10px">
+        <div style="font-family:inherit;font-size:11px;color:var(--muted);margin-bottom:4px">线路 ${i+1}</div>
+        ${esc(u)}
+        <div style="margin-top:8px"><button class="btn" style="margin-top:0;padding:8px 12px;font-size:13px;width:auto" data-uv="${i}">复制这条</button></div>
+      </div>`).join("");
+    box.innerHTML = `
+      <div class="state"><span class="dot d-ok"></span>${who}<span class="badge">用户实测可用</span></div>
+      <p class="desc">下面这些是<b>和你同省同运营商的其他用户</b>，在他们自己的网络上测出能播的地址。直接复制到手填进 app 试，不用再测。</p>
+      ${rows}
+      <p class="tip">地址带账号令牌的可能会过期；失效了就再点下面的「帮我测试」换一批。</p>
+      <button class="btn ghost" id="ftest2" style="margin-top:12px">我要测更多</button>`;
+    box.querySelectorAll("[data-uv]").forEach(b =>
+      b.addEventListener("click", () => copyText(uv[+b.dataset.uv], "已复制线路 " + (+b.dataset.uv + 1))));
+    const t2 = $("#ftest2");
+    if (t2) t2.addEventListener("click", () => {
+      const all = (((TESTS || {})[curProv] || {})[curIsp] || []);
+      if (all.length) openTest(all.slice(0, 3)); else openFeedback("need");
+    });
     return;
   }
 
