@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -161,6 +162,12 @@ func main() {
 	}
 
 	save(*prov, *isp, results)
+
+	// 若有能播的地址，尝试按频道 ID 规律扩展（同平台 ID 通常连号）
+	if good > 0 {
+		expand(reader, *prov, *isp, results)
+	}
+
 	pause(reader)
 }
 
@@ -484,6 +491,113 @@ func save(prov, isp string, results []Result) {
 	} else {
 		fmt.Printf("\n保存失败：%v\n", err)
 	}
+}
+
+// expand 找出地址里最长的一段数字，往前后各扫 N 个，看是否能发现更多频道
+func expand(reader *bufio.Reader, prov, isp string, results []Result) {
+	var anchor string
+	var id int64
+	var tmpl string
+	for _, r := range results {
+		if r.Verdict != "可播放" {
+			continue
+		}
+		if a, i, tp, ok := longestDigits(r.URL); ok {
+			anchor, id, tmpl = a, i, tp
+			break
+		}
+	}
+	if anchor == "" {
+		return
+	}
+	fmt.Printf("\n发现频道 ID 规律：%s（当前 %d）\n", anchor, id)
+	fmt.Print("要扫描前后各 80 个 ID，看能不能找到更多台吗？（y=扫 / 回车=跳过）：")
+	ans, _ := reader.ReadString('\n')
+	if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(ans)), "y") {
+		return
+	}
+
+	var extra []string
+	for d := int64(-80); d <= 80; d++ {
+		if d == 0 {
+			continue
+		}
+		u := strings.Replace(tmpl, anchor, fmt.Sprintf("%d", id+d), 1)
+		fmt.Printf("\r  扫描中 %d/%d …", d+80, 161)
+		if r := probe(u); r.Verdict == "可播放" {
+			extra = append(extra, u)
+		}
+	}
+	fmt.Print("\r                        \r")
+	if len(extra) == 0 {
+		fmt.Println("没有发现更多频道（可能这个平台的 ID 不连续）。")
+		return
+	}
+	fmt.Printf("额外发现 %d 条可播放地址：\n", len(extra))
+	for _, u := range extra {
+		fmt.Println("  " + u)
+	}
+	name := filepath.Join(saveDir(), fmt.Sprintf("%s_%s_扩展_%s.txt", prov, isp, time.Now().Format("0102_1504")))
+	if err := os.WriteFile(name, []byte(strings.Join(extra, "\n")+"\n"), 0644); err == nil {
+		fmt.Printf("\n已保存到：%s\n", name)
+	}
+	if err := reportExpanded(prov, isp, extra); err == nil {
+		fmt.Println("扩展结果已回传。")
+	}
+}
+
+// longestDigits 找出 URL 中最长的一段连续数字
+func longestDigits(u string) (anchor string, val int64, tmpl string, ok bool) {
+	best := ""
+	start := -1
+	for i := 0; i <= len(u); i++ {
+		if i < len(u) && u[i] >= '0' && u[i] <= '9' {
+			if start < 0 {
+				start = i
+			}
+		} else if start >= 0 {
+			if i-start > len(best) {
+				best = u[start:i]
+			}
+			start = -1
+		}
+	}
+	// 频道 ID 一般是 6~12 位；4 位的多半是端口号，排除
+	if len(best) < 6 || len(best) > 12 {
+		return "", 0, "", false
+	}
+	v, err := strconv.ParseInt(best, 10, 64)
+	if err != nil {
+		return "", 0, "", false
+	}
+	return best, v, strings.Replace(u, best, "{{ID}}", 1), true
+}
+
+func reportExpanded(prov, isp string, urls []string) error {
+	if len(urls) > 200 {
+		urls = urls[:200]
+	}
+	body := map[string]any{
+		"province": prov,
+		"isp":      isp,
+		"result":   fmt.Sprintf("ID扩展：新增 %d 条", len(urls)),
+		"url":      strings.Join(urls, "\n"),
+		"note":     "来自 tvsim-prober 扩展扫描",
+		"page":     time.Now().Format("2006-01-02"),
+		"ts":       time.Now().UTC().Format(time.RFC3339),
+	}
+	data, _ := json.Marshal(body)
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, "POST", reportURL, bytes.NewReader(data))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", UA)
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	return nil
 }
 
 func shortErr(err error) string {
