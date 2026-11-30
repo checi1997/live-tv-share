@@ -1,0 +1,148 @@
+# 来自 iptv.445569.xyz，2026-11-30 用浙江联通网络实测
+# 只保留实测可播的：港澳台全部 + 其他 ≥1080p
+港澳台,#genre#
+CATCHPLAY电影台,http://167.88.62.43:64003/0.ts
+纬来体育,https://hlsz.yjjcfw.com/live/vl.m3u8?expire=1786948372&sign=2e4a56b89fe644db147552011f972714
+中视经典,http://167.88.62.43:64008/0.ts
+TVB Plus,http://167.88.62.43:64012/0.ts
+凤凰美洲,http://mtayeh.ottb.xyz/live/774710333494/659822672281/58610.ts
+非凡新闻,http://167.88.62.43:64018/0.ts
+美食星球,http://167.88.62.43:64017/0.ts
+TVBS HD,http://50.7.233.114:8278/tvbs/playlist.m3u8
+中天娱乐 CTI Entertaiment,http://50.7.233.114:8278/ctient/playlist.m3u8
+中天综合 CTI Metro,http://50.7.233.114:8278/ctizhonghe/playlist.m3u8
+民视 HD,http://50.7.233.114:8278/ftvhd_taiwan/playlist.m3u8
+三立台湾 Sanli Taiwan,http://50.7.233.114:8278/sanlitaiwan/playlist.m3u8
+年代新闻,http://50.7.233.114:8278/niandainews_twn/playlist.m3u8
+纬来电影台,http://50.7.233.114:8278/videolandmovie/playlist.m3u8
+纬来体育台,http://50.7.233.114:8278/videolandsport/playlist.m3u8
+纬来综合台,http://50.7.233.114:8278/videolandzonghe/playlist.m3u8
+东森幼幼 Yoyo TV,http://50.7.233.114:8278/yoyo_twn/playlist.m3u8
+爱尔达戏剧台,http://50.7.233.114:8278/eltadrama_twn/playlist.m3u8
+東森財經新聞 ETTV Business,http://50.7.233.114:8278/ettvcaijing_twn/playlist.m3u8
+非凡新聞台,http://50.7.233.114:8278/feifannews_twn/playlist.m3u8
+Elta体育1台,http://50.7.233.114:8278/eltasport1_twn/playlist.m3u8
+动物星球,http://50.7.233.114:8278/animalplanet_twn/playlist.m3u8
+凤凰中文,http://bobohome.ignorelist.com:20247/fengshows?id=2.m3u8
+凤凰资讯,http://bobohome.ignorelist.com:20247/fengshows?id=1.m3u8
+凤凰香港,http://bobohome.ignorelist.com:20247/fengshows?id=3.m3u8
+无线新闻,http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv
+好消息综合,https://dqhxk7sbp7xog.cloudfront.net/hls-live/goodtv/_definst_/liveevent/live-ch1-2.m3u8
+人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8
+Dali TV,http://www.dalitv.com.tw:4568/live/dali/index.m3u8
+中天亚洲台,http://50.7.233.114:8278/ctiasia_twn/playlist.m3u8
+台视综合台,http://50.7.233.114:8278/ttvzhonghe/playlist.m3u8
+民视台湾台,http://50.7.233.114:8278/ftvtaiwan_twn/playlist.m3u8
+八大戏剧 GTV Drama,http://50.7.233.114:8278/badadrama/playlist.m3u8
+龙华戏剧 Lunghua Drama,http://50.7.233.114:8278/lunghuaxiju_twn/playlist.m3u8
+好消息 2,http://50.7.233.114:8278/good2_twn/playlist.m3u8
+亚洲美食,http://50.7.233.114:8278/afc_twn/playlist.m3u8
+亚洲旅游 TLC Asia,http://50.7.233.114:8278/tlc_twn/playlist.m3u8
+博斯运动 1,http://50.7.233.114:8278/bosisport1_twn/playlist.m3u8
+东森洋片 ETTV Western,http://50.7.233.114:8278/ettvwestern/playlist.m3u8
+博斯无限,http://50.7.233.114:8278/bosiunlimited_twn/playlist.m3u8
+靖天卡通台,http://50.7.233.114:8278/jingtiancartoon_twn/playlist.m3u8
+EYETV 戏剧,http://50.7.233.114:8278/eyetvxiju_twn/playlist.m3u8
+美亚电影,http://50.7.233.114:8278/meiyamovie_twn/playlist.m3u8
+中天新聞 CTI News,http://50.7.233.114:8278/ctinews/playlist.m3u8
+博斯高球2 HD,http://50.7.233.114:8278/bosigolf2_twn/playlist.m3u8
+寰宇新聞台,http://50.7.233.114:8278/huanyuxinwen_twn/playlist.m3u8
+中視新聞台,http://50.7.233.114:8278/zhongshinews_twn/playlist.m3u8
+DAZN 1,http://50.7.233.114:8278/dazn1_twn/playlist.m3u8
+Elta體育2台,http://50.7.233.114:8278/eltasport2_twn/playlist.m3u8
+寰宇新闻,http://128.14.206.166/pull-f5.flive.douyincdn.com/live/hyxw.flv
+唯心电视,https://mobile.ccdntech.com/transcoder/_definst_/vod164_Live/live/chunklist_w1177047531.m3u8
+凤凰电影,http://fn.122020.xyz:4000/rtp/239.253.93.81:6247
+高清频道 1080p+,#genre#
+CCTV-1 综合,https://yshipin.pages.dev/play/cctv1
+CCTV-8 电视剧,https://yshipin.pages.dev/play/cctv8
+CCTV-11 戏曲 (备用),https://yshipin.pages.dev/play/cctv11?src=ysptp
+CCTV-12 社会与法,https://yshipin.pages.dev/play/cctv12
+CCTV-13 新闻,https://yshipin.pages.dev/play/cctv13
+CCTV-14 少儿,https://yshipin.pages.dev/play/cctv14
+CCTV-17 农业农村,https://yshipin.pages.dev/play/cctv17
+CCTV-17 农业农村 (备用),https://yshipin.pages.dev/play/cctv17?src=ysptp
+东方卫视,https://yshipin.pages.dev/play/dfws
+浙江卫视,https://yshipin.pages.dev/play/zjws
+湖北卫视,https://yshipin.pages.dev/play/hbws
+广东卫视,https://yshipin.pages.dev/play/gdws
+广西卫视,https://yshipin.pages.dev/play/gxws
+黑龙江卫视,https://yshipin.pages.dev/play/hljws
+海南卫视,https://yshipin.pages.dev/play/hainanws
+深圳卫视,https://yshipin.pages.dev/play/szws
+四川卫视,https://yshipin.pages.dev/play/scws
+河南卫视,https://yshipin.pages.dev/play/henanws
+东南卫视,https://yshipin.pages.dev/play/dnws
+贵州卫视,https://yshipin.pages.dev/play/gzws
+江西卫视,https://yshipin.pages.dev/play/jxws
+辽宁卫视,https://yshipin.pages.dev/play/lnws
+安徽卫视,https://yshipin.pages.dev/play/ahws
+山东卫视,https://yshipin.pages.dev/play/sdws
+天津卫视,https://yshipin.pages.dev/play/tjws
+吉林卫视,https://yshipin.pages.dev/play/jlws
+陕西卫视,https://yshipin.pages.dev/play/saxws
+宁夏卫视,https://yshipin.pages.dev/play/nxws
+内蒙古卫视,https://yshipin.pages.dev/play/nmgws
+云南卫视,https://yshipin.pages.dev/play/ynws
+西藏卫视,https://yshipin.pages.dev/play/xizangws
+CGTN 英语 (备用),https://yshipin.pages.dev/play/cgtn?src=ysptp
+CGTN 俄语,https://yshipin.pages.dev/play/cgtnru
+CGTN 俄语 (备用),https://yshipin.pages.dev/play/cgtnru?src=ysptp
+CGTN 阿拉伯语,https://yshipin.pages.dev/play/cgtnar
+CGTN 纪录,https://yshipin.pages.dev/play/cgtndoc
+CCTV-4K 超高清,https://yshipin.pages.dev/play/cctv4k
+CCTV-8K 超高清,https://yshipin.pages.dev/play/cctv8k
+CCTV-8K 超高清 (备用),https://yshipin.pages.dev/play/cctv8k?src=ysptp
+国学频道,https://yshipin.pages.dev/play/guoxue
+NHL FAST,https://nhl-firetv.amagi.tv/playlist1080p.m3u8
+MMA-TV,https://stream8.cinerama.uz/1226/tracks-v1a1/mono.m3u8
+viju+ Sport,https://stream8.cinerama.uz/1229/tracks-v1a1/mono.m3u8
+Trace Sport Stars Russia,https://stream8.cinerama.uz/1274/tracks-v1a1/mono.m3u8
+Sportitalia Solocalcio,https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8
+Sport (Slovakia),http://88.212.15.50/live/test_rtvs_sport_hevc/playlist.m3u8
+Sport 1 (Hungary),http://88.212.7.14/live/sport1_hun/index.m3u8
+Sport 2 (Hungary),http://88.212.7.14/live/sport2_hun/index.m3u8
+Sport2,http://88.212.15.50/live/test_sport_2/playlist.m3u8
+Sport2 HD,http://88.212.7.14/live/sport2_cz_avc_25p/playlist.m3u8
+Sport1 (Czech Republic),http://88.212.7.14/live/sport1_cz_avc_25p/playlist.m3u8
+Sony Sports Ten 3 Hindi,https://r2.amml.in/sony-ten-3-hd/live.m3u8
+Setanta Sports 3,http://85.117.61.84/setanta3/index.m3u8
+Oman Sports TV,https://partneta.cdn.mgmlcdn.com/omsport/smil:omsport.stream.smil/chunklist.m3u8
+Bein Sports Extra 2,https://bein-esp-xumo.amagi.tv/playlistR1080p.m3u8
+Africa 24 Sport,https://africa24.vedge.infomaniak.com/livecast/ik:africa24sport/manifest.m3u8
+羽毛球专场,https://huyazhibo.de5.net/?id=30806115
+乒乓球专场,https://huyazhibo.de5.net/?id=23505696
+斯诺克专场,https://huyazhibo.de5.net/?id=880214
+赛车专场,https://huyazhibo.de5.net/?id=18152482
+摔跤专场,https://huyazhibo.de5.net/?id=20072812
+拳击专场,https://huyazhibo.de5.net/?id=18152380
+格斗专场,https://huyazhibo.de5.net/?id=20072796
+柔道专场,https://huyazhibo.de5.net/?id=20072837
+摩托专场,https://huyazhibo.de5.net/?id=19197407
+健身专场,https://huyazhibo.de5.net/?id=24354754
+越野专场,https://huyazhibo.de5.net/?id=30020978
+Big3专场,https://huyazhibo.de5.net/?id=30847442
+飞盘专场,https://huyazhibo.de5.net/?id=30689549
+瑜伽专场,https://huyazhibo.de5.net/?id=20753449
+棒球专场,https://huyazhibo.de5.net/?id=20072763
+扇耳光专场,https://huyazhibo.de5.net/?id=30631765
+STUDIO,https://live-evg8.tv360.bitel.com.pe/bitel/studiotvhuanta/playlist.m3u8
+Rodnoe Kino,https://stream8.cinerama.uz/1052/tracks-v1a1/mono.m3u8
+重温经典台,http://43.138.5.183:10001/rtp/225.1.8.39:8002
+华数动作影院,http://113.25.252.226:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
+李连杰专场,https://huyazhibo.de5.net/?id=11342390
+林正英专场,https://huyazhibo.de5.net/?id=11342421
+沈腾专场,https://huyazhibo.de5.net/?id=11601968
+王晶专场,https://huyazhibo.de5.net/?id=11602058
+郭富城专场,https://huyazhibo.de5.net/?id=20985865
+吴镇宇专场,https://huyazhibo.de5.net/?id=23865096
+贺岁片系列,https://huyazhibo.de5.net/?id=11601986
+科幻片系列,https://huyazhibo.de5.net/?id=11352965
+爱情片系列,https://huyazhibo.de5.net/?id=29982639
+犯罪片系列,https://huyazhibo.de5.net/?id=30080213
+警匪片系列,https://huyazhibo.de5.net/?id=30041512
+动画片系列,https://huyazhibo.de5.net/?id=11352878
+香港片系列,https://huyazhibo.de5.net/?id=30631706
+印度片系列,https://huyazhibo.de5.net/?id=26355799
+热门片系列,https://huyazhibo.de5.net/?id=880261
+高分片系列,https://huyazhibo.de5.net/?id=23902225
