@@ -525,6 +525,12 @@ func expand(reader *bufio.Reader, prov, isp string, results []Result) {
 	if anchor == "" {
 		return
 	}
+	// 中国移动的 CDN 对无效 ID 会返回"宣传频道"而不是 404，
+	// 靠 ID 扩展会扫出一堆假频道，直接跳过。
+	if strings.Contains(strings.ToLower(tmpl), "chinamobile") {
+		fmt.Println("\n提示：该运营商对无效 ID 返回宣传频道，无法靠 ID 规律扩展，已跳过。")
+		return
+	}
 	fmt.Printf("\n发现频道 ID 规律：%s（当前 %d）\n", anchor, id)
 	fmt.Print("要扫描前后各 80 个 ID，看能不能找到更多台吗？（y=扫 / 回车=跳过）：")
 	ans, _ := reader.ReadString('\n')
