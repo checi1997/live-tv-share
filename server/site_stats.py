@@ -55,12 +55,40 @@ def parse(path):
     return {k: {"pv": v["pv"], "uv": len(v["ips"]), "go": v["go"]} for k, v in days.items()}
 
 
+PV_HITS = "/opt/feedback/pv_hits.jsonl"
 DB = "/opt/quark-pan/data/quark-pan.db"
 
 
+def merge_beacon(data):
+    """把 GitHub Pages 页面的访问埋点合并进来（那份站点没有服务器日志）。"""
+    if not os.path.exists(PV_HITS):
+        return data
+    counts = {}
+    try:
+        with open(PV_HITS, encoding="utf-8") as fp:
+            for line in fp:
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    continue
+                ts = str(rec.get("ts", ""))[:10]
+                if len(ts) != 10:
+                    continue
+                c = counts.setdefault(ts, {"pv": 0, "ips": set()})
+                c["pv"] += 1
+                c["ips"].add(str(rec.get("ip", "")))
+    except Exception:
+        return data
+    for day, c in counts.items():
+        rec = data.setdefault(day, {"pv": 0, "uv": 0, "go": 0})
+        rec["pv"] += c["pv"]
+        rec["uv"] += len(c["ips"])
+    return data
+
+
 def write_db(data):
-    """把 PV/UV 写进应用自己的 stats_daily（resource_id 为空的全站行），
-    后台「数据看板」直接就能看到。点击数列由应用自己维护，不动它。"""
+    """把 PV/UV 写进应用自己的 stats_daily（resource_id 为空的全站行）。
+    点击数列由应用自己维护，不动它。"""
     import sqlite3
     if not os.path.exists(DB):
         return
@@ -89,7 +117,7 @@ def write_db(data):
 
 
 def main():
-    data = parse(LOG)
+    data = merge_beacon(parse(LOG))
     with open(OUT, "w", encoding="utf-8") as fp:
         json.dump(data, fp, ensure_ascii=False, indent=1)
     os.chmod(OUT, 0o644)
