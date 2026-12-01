@@ -774,5 +774,16 @@ async function loadLiveConfig(){
 }
 (async () => { await loadTests(); render(); await loadLiveConfig(); })();
 </script>
+
+<script>
+/* 访问统计：静默上报，不影响页面 */
+try{
+  fetch("https://www.apangmao.top/fb/pv/", {
+    method:"POST", mode:"cors", keepalive:true,
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({src:"gh"})
+  }).catch(function(){});
+}catch(e){}
+</script>
 </body>
 </html>
