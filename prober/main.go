@@ -27,9 +27,9 @@ import (
 
 const (
 	UA           = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) tvsim-prober/1.0"
-	configURL    = "https://checi1997.github.io/live-tv-share/tests.json"
+	configURL    = "https://tvsim.oss-cn-beijing.aliyuncs.com/tests.json"
 	reportURL    = "https://www.apangmao.top/fb/"
-	listBase     = "https://checi1997.github.io/live-tv-share/prober/lists/"
+	listBase     = "https://tvsim.oss-cn-beijing.aliyuncs.com/lists/"
 	readLimit    = 512 * 1024
 	requestLimit = 12 * time.Second
 )
@@ -47,6 +47,7 @@ var client = &http.Client{
 var provSlug = map[string]string{
 	"湖南": "hunan", "天津": "tianjin", "山西": "shanxi",
 	"青海": "qinghai", "广东": "guangdong", "河南": "henan", "重庆": "chongqing",
+	"浙江": "zhejiang",
 }
 
 type Config struct {
@@ -413,6 +414,19 @@ func tsStats(buf []byte, off int) (valid, video int) {
 }
 
 func report(prov, isp string, results []Result) error {
+	// 明细：把所有测过的地址连结果一起回传，方便后期分析
+	type detail struct {
+		URL     string `json:"url"`
+		Verdict string `json:"verdict"`
+		Detail  string `json:"detail"`
+		MS      int    `json:"ms"`
+	}
+	details := make([]detail, 0, len(results))
+	for _, r := range results {
+		details = append(details, detail{r.URL, r.Verdict, r.Detail, r.MS})
+	}
+	detailJSON, _ := json.Marshal(details)
+
 	good := make([]string, 0, len(results))
 	for _, r := range results {
 		if r.Verdict == "可播放" {
@@ -427,6 +441,7 @@ func report(prov, isp string, results []Result) error {
 		"isp":      isp,
 		"result":   "本机探测：" + summary(results),
 		"url":      strings.Join(good, "\n"),
+		"detail":   string(detailJSON),
 		"note":     "来自 tvsim-prober",
 		"page":     time.Now().Format("2006-01-02"),
 		"ts":       time.Now().UTC().Format(time.RFC3339),

@@ -196,13 +196,13 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
     <div class="plat">
       <h3><span class="os">🪟</span>Windows</h3>
       <p>下载后双击运行。如果系统提示"已保护你的电脑"，点「更多信息」→「仍要运行」。</p>
-      <a class="btn" style="text-decoration:none;display:block;text-align:center;margin-top:0" href="https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-win64.exe">下载 Windows 版</a>
+      <a class="btn" style="text-decoration:none;display:block;text-align:center;margin-top:0" href="https://tvsim.oss-cn-beijing.aliyuncs.com/bin/tvsim-prober-win64.exe">下载 Windows 版</a>
       <div class="mock"><span class="dot3"></span><span class="dot3"></span><span class="dot3"></span><span style="margin-left:6px">tvsim-prober-win64.exe</span></div>
     </div>
     <div class="plat">
       <h3><span class="os">🍎</span>Mac</h3>
       <p>打开「终端」App，把下面这行粘进去回车。它会自动下载、授权并运行。</p>
-      <div class="cmd">curl -L https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-mac-universal -o ~/prober && chmod +x ~/prober && xattr -d com.apple.quarantine ~/prober 2>/dev/null; ~/prober</div>
+      <div class="cmd">curl -L https://tvsim.oss-cn-beijing.aliyuncs.com/bin/tvsim-prober-mac-universal -o ~/prober && chmod +x ~/prober && xattr -d com.apple.quarantine ~/prober 2>/dev/null; ~/prober</div>
       <p class="mini">Mac 直接双击会打不开，这是系统保护，用命令方式最省事。</p>
     </div>
   </div>
@@ -469,23 +469,16 @@ function render(){
   box.innerHTML = `
     <div class="state"><span class="dot d-dead"></span>${who}
       <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无本省专用源</span></div>
-    ${cands.length
-      ? `<p class="desc">我们找到了 <b>${allCands.length} 条</b>这个组合的候选地址，但都没法远程验证。你在自己网络上试一下，能播就告诉我们——验通了就变成正式源。</p>`
-      : `<p class="desc">这个组合连候选地址都没有。大部分省份只有运营商内网的组播，必须本省用户在自己网络里抓取。</p>`}
+    <p class="desc">${cands.length
+      ? `我们手上有 <b>${allCands.length} 条</b>这个组合的候选地址，但都在外省验证不了。`
+      : `这个组合我们连候选地址都没有。`}大部分省份的源只在本省运营商网络内有效，必须由本省用户实测——<b>下载下面的小工具，一次就能测完并回传给我们</b>。</p>
     ${khint}
-    ${cands.length ? `<button class="btn" id="ftest">帮我测试候选源（${testOffset + 1}–${testOffset + cands.length} / 共 ${allCands.length} 条）</button>` : ""}
-    ${moreCands ? `<button class="btn ghost" id="fmore" style="margin-top:10px">换一批（还有 ${allCands.length - testOffset - cands.length} 条没看）</button>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>
     <p class="tip" style="margin-top:12px">都试过还是不行？<a href="#help" style="color:var(--brand);font-weight:600">点这里让工具在你电脑上测一遍</a></p>
 `;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
-  if (cands.length) $("#ftest").addEventListener("click", () => openTest(cands));
-  if (moreCands) $("#fmore").addEventListener("click", () => {
-    testOffset = (testOffset + 3) % allCands.length;
-    render();
-  });
 }
 
 let fbResult = "能播，正常";
