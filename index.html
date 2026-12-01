@@ -340,11 +340,13 @@ const LOCAL_LISTS = {
   "青海-telecom": "qinghai_telecom",
   "辽宁-mobile":  "liaoning_mobile",
   "辽宁-telecom": "liaoning_telecom",
-  "湖北-telecom": "hubei_telecom"
+  "湖北-telecom": "hubei_telecom",
+  "云南-mobile":  "yunnan_mobile"
 };
 
 // 各清单里的 4K 数量与特殊说明（组播需 udpxy）
 const LIST_META = {
+  "yunnan_mobile":    {k4: 16, note: "16 个 4K 频道，全部为 4K 超高清（含央视16、多彩文体等独有频道）"},
   "liaoning_mobile":  {k4: 5, note: "5 个卫视 4K（他人实测分享）"},
   "liaoning_telecom": {k4: 4, note: "4 个卫视 4K，但都是组播（rtp://），需要自己搭 udpxy 才能播"},
   "hubei_telecom":    {k4: 5, note: "5 个卫视 4K + 4 个广播，全是组播（rtp://），需要自己搭 udpxy"},
