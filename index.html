@@ -342,9 +342,28 @@ const LOCAL_LISTS = {
   "山西-unicom":  "shanxi_unicom",
   "重庆-unicom":  "chongqing_unicom",
   "天津-unicom":  "tianjin_unicom",
-  "青海-telecom": "qinghai_telecom"
+  "青海-telecom": "qinghai_telecom",
+  "辽宁-mobile":  "liaoning_mobile",
+  "辽宁-telecom": "liaoning_telecom",
+  "湖北-telecom": "hubei_telecom"
 };
-const LIST_BASE = "https://checi1997.github.io/live-tv-share/prober/lists/";
+
+// 各清单里的 4K 数量与特殊说明（组播需 udpxy）
+const LIST_META = {
+  "liaoning_mobile":  {k4: 5, note: "5 个卫视 4K（他人实测分享）"},
+  "liaoning_telecom": {k4: 4, note: "4 个卫视 4K，但都是组播（rtp://），需要自己搭 udpxy 才能播"},
+  "hubei_telecom":    {k4: 5, note: "5 个卫视 4K + 4 个广播，全是组播（rtp://），需要自己搭 udpxy"},
+  "hunan_telecom":    {k4: 34},
+  "guangdong_telecom":{k4: 20},
+  "henan_unicom":     {k4: 11},
+  "shanxi_unicom":    {k4: 9},
+  "chongqing_unicom": {k4: 10},
+  "tianjin_unicom":   {k4: 3},
+  "qinghai_telecom":  {k4: 10},
+  "zhejiang_mobile":  {k4: 1},
+  "zhejiang_unicom":  {k4: 9}
+};
+const LIST_BASE = "https://tvsim.oss-cn-beijing.aliyuncs.com/lists/";
 
 let UNIVERSAL_URL = "https://checi1997.github.io/live-tv-share/universal.txt";
 
@@ -437,10 +456,12 @@ function render(){
     box.innerHTML = `
       <div class="state"><span class="dot d-ok"></span>${who}
         <span class="badge" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">本省专用</span></div>
-      <p class="desc">这份清单来自本省运营商的 IPTV 组播，<b>只有本省、本运营商的宽带能用</b>，外省访问不到。</p>
+      <p class="desc">这份清单来自本省运营商的 IPTV，<b>只有本省、本运营商的宽带能用</b>，外省访问不到。
+      ${(() => { const m = LIST_META[slug] || {}; return m.k4 ? `<br><b>这份里有 ${m.k4} 个 4K 超高清频道</b>` : ""; })()}
+      ${(() => { const m = LIST_META[slug] || {}; return m.note ? `<br>${m.note}` : ""; })()}</p>
       <div class="urlbox">${esc(listUrl)}</div>
       <button class="btn" id="lcopy">复制地址</button>
-      <p class="tip">清单抓取于 2026-11-29。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
+      <p class="tip">清单抓取于 2026-12-01。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
       <p class="tip" style="margin-top:10px">都试过还是不行？<a href="#help" style="color:var(--brand);font-weight:600">让工具在你电脑上测一遍</a></p>`;
     $("#lcopy").addEventListener("click", () => copyText(listUrl));
     return;
