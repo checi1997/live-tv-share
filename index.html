@@ -70,53 +70,6 @@ footer{text-align:center;font-size:13px;color:var(--muted);margin-top:28px;line-
 footer a{color:var(--brand);text-decoration:none;font-weight:600}
 .tip{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
 .badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-weight:600}
-/* ---- 求助引导卡 ---- */
-.helpcard{
-  border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));
-  background:linear-gradient(180deg, color-mix(in srgb,var(--brand) 8%,var(--card)), var(--card));
-  border-radius:14px;padding:20px 18px;margin-bottom:14px;
-}
-.helpcard .eyebrow{
-  display:inline-block;font-size:12px;font-weight:600;color:var(--brand);
-  background:color-mix(in srgb,var(--brand) 12%,transparent);
-  padding:3px 10px;border-radius:20px;margin-bottom:10px;
-}
-.helpcard h2{font-size:19px;line-height:1.4;margin-bottom:8px}
-.helpcard .lead{font-size:13.5px;color:var(--muted);margin-bottom:18px}
-.step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
-.stepnum{
-  flex:0 0 26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;
-  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
-  margin-top:1px;
-}
-.stepbody{flex:1;min-width:0}
-.steptitle{font-size:14.5px;font-weight:600;margin-bottom:3px}
-.stepdesc{font-size:13px;color:var(--muted);line-height:1.6}
-.platforms{display:grid;gap:10px;margin-top:6px}
-@media(min-width:600px){.platforms{grid-template-columns:1fr 1fr}}
-.plat{border:1px solid var(--line);border-radius:11px;padding:14px;background:var(--card)}
-.plat h3{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.plat .os{font-size:16px}
-.plat p{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:10px}
-.cmd{
-  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;
-  font-family:ui-monospace,Menlo,monospace;font-size:10.5px;word-break:break-all;
-  color:var(--ink);max-height:86px;overflow:auto;line-height:1.5;
-}
-.mini{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
-.mock{
-  display:flex;gap:6px;align-items:center;margin-top:10px;
-  background:#12161c;border-radius:8px;padding:9px 10px;font-family:ui-monospace,Menlo,monospace;
-  font-size:11px;color:#c9d1d9;
-}
-.mock .dot3{width:8px;height:8px;border-radius:50%;background:#3a4149}
-.mock .line{color:#7ee787}
-.toast{
-  position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);opacity:0;
-  background:#12161c;color:#fff;padding:11px 20px;border-radius:22px;font-size:14px;
-  transition:.25s;pointer-events:none;z-index:99;
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
 /* ---- 反馈弹层 ---- */
 .mask{
   position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
@@ -175,63 +128,6 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 
 <div class="card" id="result"></div>
 
-<div class="helpcard" id="help">
-  <span class="eyebrow">都看不了？帮我们一下</span>
-  <h2>你花 1 分钟，能帮到所有和你同省同运营商的人</h2>
-  <p class="lead">
-    网页里测不出来的地址，不代表它一定不能用——很可能是我们这边（外省）访问不到。
-    你可以在自己的电脑上跑一个小工具，它会用<b>你自己的网络</b>把候选地址挨个测一遍。
-    测出能用的，我们验证后就上架，同省的人都能直接用。
-  </p>
-
-  <div class="step">
-    <div class="stepnum">1</div>
-    <div class="stepbody">
-      <div class="steptitle">下载并运行工具</div>
-      <div class="stepdesc">选你电脑的系统，按下面的说明操作。不用安装，不用注册。</div>
-    </div>
-  </div>
-
-  <div class="platforms">
-    <div class="plat">
-      <h3><span class="os">🪟</span>Windows</h3>
-      <p>下载后双击运行。如果系统提示"已保护你的电脑"，点「更多信息」→「仍要运行」。</p>
-      <a class="btn" style="text-decoration:none;display:block;text-align:center;margin-top:0" href="https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-win64.exe">下载 Windows 版</a>
-      <div class="mock"><span class="dot3"></span><span class="dot3"></span><span class="dot3"></span><span style="margin-left:6px">tvsim-prober-win64.exe</span></div>
-    </div>
-    <div class="plat">
-      <h3><span class="os">🍎</span>Mac</h3>
-      <p>打开「终端」App，把下面这行粘进去回车。它会自动下载、授权并运行。</p>
-      <div class="cmd">curl -L https://checi1997.github.io/live-tv-share/prober/dist/tvsim-prober-mac-universal -o ~/prober && chmod +x ~/prober && xattr -d com.apple.quarantine ~/prober 2>/dev/null; ~/prober</div>
-      <p class="mini">Mac 直接双击会打不开，这是系统保护，用命令方式最省事。</p>
-    </div>
-  </div>
-
-  <div class="step" style="margin-top:16px">
-    <div class="stepnum">2</div>
-    <div class="stepbody">
-      <div class="steptitle">输入你的省份和运营商</div>
-      <div class="stepdesc">程序会问你两个问题，照着填，比如「辽宁」「联通」。然后它自动开始测试。</div>
-    </div>
-  </div>
-
-  <div class="step">
-    <div class="stepnum">3</div>
-    <div class="stepbody">
-      <div class="steptitle">看结果，把 ✅ 那条填进 app</div>
-      <div class="stepdesc">
-        测完会列出每条地址的状态：<b>✅ 可播放</b> / ⚠️ 有数据无视频 / ❌ 连接失败。<br>
-        带 ✅ 的就填进 app 的「直播源」。结果也会自动回传给我们（匿名，不含个人信息）。
-      </div>
-    </div>
-  </div>
-
-  <p class="tip" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-    这个工具只能确认「有音视频数据」，最终能否播放还取决于你的设备和 app。
-    如果你的网络本身接触不到 IPTV 专网，测出来全是失败也是正常的——那说明这个省确实没有公开源。
-  </p>
-</div>
-
 <div class="card" id="universal">
   <h2>通用源 · 不分运营商 <span style="font-size:12px;color:var(--muted);font-weight:400">推荐先试这个</span></h2>
   <p class="desc">下面这条跟你的宽带是哪家没关系，联通、移动、电信、广电都能用，也不限省份。</p>
@@ -270,6 +166,15 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
   <details><summary>为什么很多省份显示「暂无」？</summary>
     <p>大部分省份没有公开可用的单播源，只有运营商内网的组播，必须本省用户在自家网络里自己抓取。如果你有，欢迎提交，验证后会公开给同省的人用。</p>
   </details>
+</div>
+
+<div class="card donate">
+  <h2>赞赏支持</h2>
+  <p class="sub">如果这些源帮到了你，欢迎打赏一杯奶茶，支持我们持续维护更新。</p>
+  <div class="qrs">
+    <div class="qrbox"><img src="images/qr1.jpg" alt="收款码" loading="lazy"><p>微信赞赏</p></div>
+    <div class="qrbox"><img src="images/qr2.jpg" alt="收款码" loading="lazy"><p>支付宝赞赏</p></div>
+  </div>
 </div>
 
 <footer>
@@ -516,7 +421,7 @@ function render(){
       <div class="urlbox">${esc(listUrl)}</div>
       <button class="btn" id="lcopy">复制地址</button>
       <p class="tip">清单抓取于 2026-12-01。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
-      <p class="tip" style="margin-top:10px">都试过还是不行？<a href="#help" style="color:var(--brand);font-weight:600">让工具在你电脑上测一遍</a></p>`;
+      `;
     $("#lcopy").addEventListener("click", () => copyText(listUrl));
     return;
   }
@@ -550,7 +455,7 @@ function render(){
     ${khint}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
     <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>
-    <p class="tip" style="margin-top:12px">都试过还是不行？<a href="#help" style="color:var(--brand);font-weight:600">点这里让工具在你电脑上测一遍</a></p>
+    
 `;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
