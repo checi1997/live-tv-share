@@ -244,7 +244,7 @@ const USER_VERIFIED = {
 };
 
 // 本省专用清单（由用户提供的组播文件整理，只有本省本网能用）
-const LOCAL_LISTS = {
+let LOCAL_LISTS = {
   "上海-mobile": "shanghai_mobile",
   "上海-unicom": "shanghai_unicom",
   "云南-mobile": "yunnan_mobile",
@@ -294,7 +294,7 @@ const LOCAL_LISTS = {
 };
 
 // 各清单里的 4K 数量与特殊说明（组播需 udpxy）
-const LIST_META = {
+let LIST_META = {
   "anhui_mobile": {k4: 1},
   "anhui_telecom": {k4: 3},
   "beijing_mobile": {k4: 1},
@@ -331,7 +331,7 @@ const LIST_META = {
   "yunnan_unicom": {k4: 4},
   "zhejiang_mobile": {k4: 12},
 };
-const LIST_BASE = "https://checi1997.github.io/live-tv-share/prober/lists/";
+const LIST_BASE = "https://gist.githubusercontent.com/checi1997/e392572891c90ac33e6557e08473f618/raw/";
 
 let UNIVERSAL_URL = "https://checi1997.github.io/live-tv-share/universal.txt";
 
@@ -716,6 +716,16 @@ if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById(
 render();
 
 // 动态拉取当期配置（失败则用上面的内置兜底）
+async function loadLists(){
+  try {
+    const r = await fetch(LIST_BASE + "lists.json?t=" + Date.now(), {cache:"no-store"});
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.lists) LOCAL_LISTS = d.lists;
+    if (d.meta) LIST_META = d.meta;
+  } catch (e) { /* 保留内置映射 */ }
+}
+
 async function loadLiveConfig(){
   try {
     const res = await fetch(CONFIG.configUrl + "?t=" + Date.now(), {cache: "no-store"});
@@ -740,7 +750,7 @@ async function loadLiveConfig(){
     render();
   } catch (e) { /* 静默失败，保留内置地址 */ }
 }
-(async () => { await loadTests(); render(); await loadLiveConfig(); })();
+(async () => { await loadTests(); await loadLists(); render(); await loadLiveConfig(); })();
 </script>
 
 <script>
