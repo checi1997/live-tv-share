@@ -48,17 +48,16 @@ a{color:#1f6feb}
   <p style="font-size:14px;margin:16px 0 6px"><b>Mac / Linux：</b>打开「终端」，把下面这行粘进去回车。</p>
   <div class="cmdbox" id="cmdmac"></div>
   <button class="copybtn" id="copymac">复制 Mac 命令</button>
-  <p class="tip">命令里带着一次性令牌，10 分钟内有效。扫描大约 1–2 分钟，过程中会逐个显示测到的高清/4K 地址。</p>
+  <p class="tip">命令里带着一次性令牌，10 分钟内有效。扫描大约 15–60 秒，过程中会逐个显示测到的高清/4K 地址。</p>
 </div>
 
 <div class="card">
   <h2>手机怎么测</h2>
   <p style="font-size:14px"><b>最简单：手机开热点，电脑来测。</b><br>手机打开「个人热点」，让电脑连上这个热点，再用上面的 Mac / Windows 命令就行。此时电脑的出口就是手机的移动网络，和手机自己测完全一样，不用在手机上装东西。</p>
   <p style="font-size:14px;margin-top:12px"><b>Android：装 Termux</b><br>从 F-Droid 或 GitHub 安装 Termux，打开后依次输入：</p>
-  <div class="cmdbox">pkg install -y curl coreutils
-curl -s "https://www.apangmao.top/fb/scan.sh?t=你的token" | bash</div>
-  <p class="tip">「你的token」换成上面第 1 步生成的命令里的那串字符，整条命令直接从第 2 步的 Linux 版本复制即可。</p>
-  <p style="font-size:14px;margin-top:12px"><b>iPhone：装 a-Shell</b><br>App Store 搜 a-Shell 安装，打开后把同一条命令粘进去回车。如果提示 xargs 不支持并行，改用串行版脚本（联系我们获取）。</p>
+  <div class="cmdbox" id="cmdphone">先点上面的「生成一键扫描命令」，这里会出现你的手机命令</div>
+  <button class="copybtn" id="copyphone" style="display:none">复制手机命令</button>
+  <p class="tip">iPhone：App Store 装 a-Shell，打开后把同一条命令粘进去回车即可（a-Shell 里 xargs 不支持并行时会自动串行，速度稍慢属正常）。</p>
   <div class="warn">浏览器里点按钮只能生成命令，不能代替你测源——浏览器会拦截 http 探测且拿不到播放列表内容。必须用电脑或上面的终端 App 来测。</div>
   <p class="tip">注意：手机要在对应的运营商网络下才有意义——移动卡用蜂窝数据测移动的源，连着家里宽带 WiFi 测的是那个宽带的运营商。</p>
 </div>
@@ -114,11 +113,16 @@ $("#gen").addEventListener("click", async () => {
     if (!d.ok) throw new Error(d.err || "生成失败");
     $("#cmdwin").textContent = d.cmd_win;
     $("#cmdmac").textContent = d.cmd_mac;
+    const phoneCmd = 'pkg install -y curl coreutils\n' + d.cmd_mac;
+    $("#cmdphone").textContent = phoneCmd;
+    $("#copyphone").style.display = "inline-block";
     $("#step2").style.display = "block";
     $("#gen").textContent = "重新生成（已生成 " + d.count + " 条候选）";
     b.disabled = false;
     $("#copywin").onclick = () => copy(d.cmd_win, "已复制 Windows 命令");
     $("#copymac").onclick = () => copy(d.cmd_mac, "已复制 Mac 命令");
+    $("#copyphone").onclick = () => copy(phoneCmd, "已复制手机命令");
+    $("#cmdphone").scrollIntoView({behavior: "smooth", block: "center"});
   } catch (e) {
     $("#gen_err").textContent = "生成失败：" + e.message;
     b.disabled = false; b.textContent = "生成一键扫描命令";
