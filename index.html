@@ -136,6 +136,13 @@ footer a{color:var(--brand);text-decoration:none;font-weight:600}
 
 <div class="card" id="result"></div>
 
+<div class="card" id="scancard">
+  <h2>获取本地 4K 源 <span style="font-size:12px;color:var(--muted);font-weight:400">在你自己电脑上测</span></h2>
+  <p class="desc">在<b>你的电脑</b>上用你家宽带把本省候选地址测一遍，找出真正能播的 4K 超高清频道，测到的结果会自动回传给我们。当前：<b id="scanwho">-</b></p>
+  <button class="btn" id="scango">获取本地 4K 源</button>
+  <p class="tip">点击后会跳到说明页，生成一条命令，复制到电脑终端运行即可，不用安装任何软件。</p>
+</div>
+
 <div class="card" id="universal">
   <h2>通用源 · 不分运营商 <span style="font-size:12px;color:var(--muted);font-weight:400">推荐先试这个</span></h2>
   <p class="desc">下面这条跟你的宽带是哪家没关系，联通、移动、电信、广电都能用，也不限省份。</p>
@@ -376,6 +383,12 @@ function render(){
   const src = SOURCES[`${curProv}-${curIsp}`];
   const box = $("#result");
   const who = `${esc(curProv)}${ISP_LABEL[curIsp]}`;
+  const sw = $("#scanwho");
+  if (sw) sw.textContent = who;
+  const sg = $("#scango");
+  if (sg) sg.onclick = () => {
+    location.href = "scan.html?prov=" + encodeURIComponent(curProv) + "&isp=" + encodeURIComponent(curIsp);
+  };
 
   if (src && src.status === "ok") {
     box.innerHTML = `
@@ -429,13 +442,9 @@ function render(){
       ${(() => { const m = LIST_META[slug] || {}; return m.note ? `<br>${m.note}` : ""; })()}</p>
       <div class="urlbox">${esc(listUrl)}</div>
       <button class="btn" id="lcopy">复制地址</button>
-      <button class="btn ghost" id="scan4k" style="margin-top:10px">获取本地 4K 源</button>
       <p class="tip">清单抓取于 2026-12-01。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
       `;
     $("#lcopy").addEventListener("click", () => copyText(listUrl));
-    $("#scan4k").addEventListener("click", () => {
-      location.href = "scan.html?prov=" + encodeURIComponent(curProv) + "&isp=" + encodeURIComponent(curIsp);
-    });
     return;
   }
 
