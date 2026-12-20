@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>获取本地 4K 源 · IPTV 直播源查询</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#12161c;padding:16px;max-width:720px;margin:0 auto;line-height:1.65}
+h1{font-size:20px;margin-bottom:4px}
+.sub{color:#6b7684;font-size:13px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #e5e8ec;border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin-bottom:10px}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#1f6feb;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.6;cursor:default}
+.cmdbox{margin-top:12px;padding:12px;background:#0c121c;color:#c8d6e5;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;white-space:pre-wrap}
+.copybtn{margin-top:8px;padding:9px 14px;border:0;border-radius:8px;background:#1f6feb;color:#fff;font-size:13px;cursor:pointer}
+.tip{font-size:12.5px;color:#6b7684;margin-top:10px}
+.warn{background:#fff7e6;border:1px solid #f3d9a4;color:#8a5a00;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:10px}
+.err{color:#c0392b;font-size:13px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#12161c;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.18s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+a{color:#1f6feb}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1>获取本地 4K 源</h1>
+<p class="sub" id="who">正在读取省份…</p>
+
+<div class="card">
+  <h2>这个工具做什么</h2>
+  <p style="font-size:14px">在你的电脑上用<b>你自己的宽带</b>，把本省的候选地址挨个测一遍，找出真正能播的，特别是<b>4K 超高清</b>频道。测到的结果会自动回传给我们。</p>
+  <div class="warn">只在你本机探测，不会上传视频流；也不需要安装任何软件。</div>
+</div>
+
+<div class="card">
+  <h2>第 1 步：生成你的专属命令</h2>
+  <button class="btn" id="gen">生成一键扫描命令</button>
+  <div id="gen_err" class="err"></div>
+</div>
+
+<div class="card" id="step2" style="display:none">
+  <h2>第 2 步：在你的电脑上运行</h2>
+  <p style="font-size:14px;margin-bottom:6px"><b>Windows：</b>按 <code>Win + R</code>，输入 <code>powershell</code> 回车，把下面这行粘进去回车。</p>
+  <div class="cmdbox" id="cmdwin"></div>
+  <button class="copybtn" id="copywin">复制 Windows 命令</button>
+  <p style="font-size:14px;margin:16px 0 6px"><b>Mac / Linux：</b>打开「终端」，把下面这行粘进去回车。</p>
+  <div class="cmdbox" id="cmdmac"></div>
+  <button class="copybtn" id="copymac">复制 Mac 命令</button>
+  <p class="tip">命令里带着一次性令牌，10 分钟内有效。扫描大约 1–2 分钟，过程中会逐个显示测到的高清/4K 地址。</p>
+</div>
+
+<div class="card">
+  <h2>第 3 步：等结果</h2>
+  <p style="font-size:14px">测完会自动回传。我们汇总后会更新到网站的本省清单里，你刷新页面就能看到新的 4K 频道。</p>
+  <p class="tip">如果测出来没有结果，检查一下是否连的是<span id="who2">本省运营商</span>的宽带——其他运营商的网络测不出结果，这是正常的。</p>
+</div>
+
+<div class="card">
+  <h2>常见问题</h2>
+  <p style="font-size:14px"><b>为什么要我自己运行？</b><br>这些地址只有本省运营商的宽带才能连上，我们的服务器在外省，测不了。</p>
+  <p style="font-size:14px;margin-top:8px"><b>安全吗？</b><br>脚本只做一件事：用 curl 读取地址看能不能拿到播放列表。不改系统、不装东西、不上传任何视频。</p>
+</div>
+
+<p style="text-align:center;margin:18px 0"><a href="./">← 返回查询页</a></p>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const ISP = {unicom:"联通", mobile:"移动/广电", telecom:"电信"};
+const qs = new URLSearchParams(location.search);
+const prov = qs.get("prov") || "浙江";
+const isp = qs.get("isp") || "unicom";
+$("#who").textContent = prov + " · " + (ISP[isp] || isp);
+$("#who2").textContent = prov + (ISP[isp] || isp);
+
+function copy(text, msg){
+  const done = () => toast(msg || "已复制");
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
+  else fallback();
+  function fallback(){
+    const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ alert("复制失败，请手动复制"); }
+    document.body.removeChild(ta);
+  }
+}
+let th;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(th); th=setTimeout(()=>t.classList.remove("show"),1600); }
+
+$("#gen").addEventListener("click", async () => {
+  const b = $("#gen"); b.disabled = true; b.textContent = "正在生成…";
+  $("#gen_err").textContent = "";
+  try {
+    const r = await fetch("https://www.apangmao.top/fb/scan/task", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({province: prov, isp: isp})
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.err || "生成失败");
+    $("#cmdwin").textContent = d.cmd_win;
+    $("#cmdmac").textContent = d.cmd_mac;
+    $("#step2").style.display = "block";
+    $("#gen").textContent = "重新生成（已生成 " + d.count + " 条候选）";
+    b.disabled = false;
+    $("#copywin").onclick = () => copy(d.cmd_win, "已复制 Windows 命令");
+    $("#copymac").onclick = () => copy(d.cmd_mac, "已复制 Mac 命令");
+  } catch (e) {
+    $("#gen_err").textContent = "生成失败：" + e.message;
+    b.disabled = false; b.textContent = "生成一键扫描命令";
+  }
+});
+</script>
+</body>
+</html>

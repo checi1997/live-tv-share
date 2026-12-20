@@ -429,9 +429,13 @@ function render(){
       ${(() => { const m = LIST_META[slug] || {}; return m.note ? `<br>${m.note}` : ""; })()}</p>
       <div class="urlbox">${esc(listUrl)}</div>
       <button class="btn" id="lcopy">复制地址</button>
+      <button class="btn ghost" id="scan4k" style="margin-top:10px">获取本地 4K 源</button>
       <p class="tip">清单抓取于 2026-12-01。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
       `;
     $("#lcopy").addEventListener("click", () => copyText(listUrl));
+    $("#scan4k").addEventListener("click", () => {
+      location.href = "scan.html?prov=" + encodeURIComponent(curProv) + "&isp=" + encodeURIComponent(curIsp);
+    });
     return;
   }
 
