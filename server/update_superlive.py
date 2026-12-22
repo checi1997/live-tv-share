@@ -31,6 +31,12 @@ PROV = {
 
 TEST_RE = re.compile(r"测试|检修|无信号|待确认", re.I)
 
+# 已实测失效、暂时下架的组合（等本省用户重新扫描后再放回）
+EXCLUDE = {
+    ("hunan", "mobile"),    # 2026-12-21 湖南移动用户实测 0 命中
+    ("sichuan", "unicom"),  # 2026-12-21 四川联通用户实测 0 命中
+}
+
 
 def fetch(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
@@ -86,6 +92,9 @@ def build(out_dir):
             continue
         prov_dir, isp = m.group(1), m.group(2)
         if prov_dir not in PROV:
+            continue
+        if (prov_dir, isp) in EXCLUDE:
+            print(f"  跳过 {prov_dir}_{isp}（已实测失效）")
             continue
         prov_cn = PROV[prov_dir]
 

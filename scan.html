@@ -2,104 +2,191 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>获取本地 4K 源 · IPTV 直播源查询</title>
+<meta name="theme-color" content="#f7f9fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700;900&amp;display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230f766e'/><path d='M13 10.5l8 5.5-8 5.5z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/site.css?v=2026-12-21b">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#12161c;padding:16px;max-width:720px;margin:0 auto;line-height:1.65}
-h1{font-size:20px;margin-bottom:4px}
-.sub{color:#6b7684;font-size:13px;margin-bottom:18px}
-.card{background:#fff;border:1px solid #e5e8ec;border-radius:12px;padding:16px;margin-bottom:14px}
-.card h2{font-size:15px;margin-bottom:10px}
-.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#1f6feb;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
-.btn:disabled{opacity:.6;cursor:default}
-.cmdbox{margin-top:12px;padding:12px;background:#0c121c;color:#c8d6e5;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;white-space:pre-wrap}
-.copybtn{margin-top:8px;padding:9px 14px;border:0;border-radius:8px;background:#1f6feb;color:#fff;font-size:13px;cursor:pointer}
-.tip{font-size:12.5px;color:#6b7684;margin-top:10px}
-.warn{background:#fff7e6;border:1px solid #f3d9a4;color:#8a5a00;padding:10px 12px;border-radius:8px;font-size:13px;margin-top:10px}
-.err{color:#c0392b;font-size:13px;margin-top:8px}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#12161c;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.18s;pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-a{color:#1f6feb}
-.hide{display:none}
+/* ---- 本页专属：终端命令块 ---- */
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);
+  text-decoration:none;margin-bottom:14px;transition:color var(--d-fast)}
+.back:hover{color:var(--brand)}
+.term{margin-top:10px;border-radius:var(--r-md);border:1px solid oklch(30% 0.018 258);
+  background:oklch(17.5% 0.014 258);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;
+  background:oklch(22% 0.016 258);border-bottom:1px solid oklch(30% 0.018 258)}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:oklch(62% 0.16 25)}
+.term-bar i:nth-child(2){background:oklch(76% 0.14 80)}
+.term-bar i:nth-child(3){background:oklch(70% 0.14 150)}
+.term-bar span{margin-left:6px;font-size:10.5px;letter-spacing:.1em;color:oklch(72% 0.01 250)}
+.cmdbox{margin:0;padding:13px 14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.66;
+  color:oklch(88% 0.02 200);white-space:pre-wrap;word-break:break-all}
+.copybtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;min-height:40px;
+  padding:8px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--card-2);color:var(--ink);
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:border-color var(--d-fast),color var(--d-fast),background var(--d-fast)}
+.copybtn:hover{border-color:var(--brand);color:var(--brand)}
+.copybtn.is-done{background:var(--ok);border-color:transparent;color:var(--brand-ink)}
+.copybtn[hidden]{display:none}
+.step-note{margin:14px 0 0;font-size:13px;font-weight:600;color:var(--ink-2)}
+.step-note:first-of-type{margin-top:0}
+.warn{display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-md);
+  font-size:13px;line-height:1.65;color:var(--ink-2);
+  background:color-mix(in srgb,var(--warn) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--warn) 34%,transparent)}
+.warn svg{flex:0 0 auto;margin-top:2px;color:var(--warn)}
+.err{margin-top:8px;font-size:13px;color:var(--live)}
+.qa p{margin:0 0 14px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.qa p:last-child{margin-bottom:0}
+.qa b{color:var(--ink)}
 </style>
 </head>
 <body>
-<h1>获取本地 4K 源</h1>
-<p class="sub" id="who">正在读取省份…</p>
+<div class="wrap">
 
-<div class="card">
-  <h2>这个工具做什么</h2>
-  <p style="font-size:14px">在你的电脑上用<b>你自己的宽带</b>，把本省的候选地址挨个测一遍，找出真正能播的，特别是<b>4K 超高清</b>频道。测到的结果会自动回传给我们。</p>
-  <div class="warn">只在你本机探测，不会上传视频流；也不需要安装任何软件。</div>
+  <a class="back" href="./">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    返回查询页
+  </a>
+
+  <header class="hero">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      </span>
+      <span class="brand-name">本地 4K 探测</span>
+      <span class="live-pill" aria-hidden="true"><i></i>LIVE</span>
+    </div>
+    <h1>在你家网络上<br><em>测出能播的 4K</em></h1>
+    <p class="lede" id="who">正在读取省份…</p>
+  </header>
+
+  <main>
+
+    <section class="card reveal">
+      <div class="sec-head"><span class="sec-num">WHY</span><h2>这个工具做什么</h2></div>
+      <p class="desc">用<b>你自己的宽带</b>把本省的候选地址挨个测一遍，找出真正能播的，特别是<b>4K 超高清</b>频道。测到的结果会自动回传给我们。</p>
+      <div class="warn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span>只在你本机探测，不会上传视频流，也不需要安装任何软件。</span>
+      </div>
+    </section>
+
+    <section class="card reveal">
+      <div class="sec-head"><span class="sec-num">STEP 1</span><h2>生成你的专属命令</h2></div>
+      <p class="desc">命令里带着一次性令牌，10 分钟内有效。</p>
+      <button class="btn" id="gen">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5 9-12H12l1-8Z"/></svg>
+        生成一键扫描命令
+      </button>
+      <div id="gen_err" class="err" role="alert"></div>
+    </section>
+
+    <section class="card reveal" id="step2" hidden>
+      <div class="sec-head"><span class="sec-num">STEP 2</span><h2>在你的电脑上运行</h2></div>
+
+      <p class="step-note">Windows</p>
+      <p class="desc">按 <b>Win + R</b>，输入 <b>powershell</b> 回车，把下面这行粘进去回车。</p>
+      <div class="term">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>POWERSHELL</span></div>
+        <pre class="cmdbox" id="cmdwin"></pre>
+      </div>
+      <button class="copybtn" id="copywin">复制 Windows 命令</button>
+
+      <p class="step-note">Mac / Linux</p>
+      <p class="desc">打开「终端」，把下面这行粘进去回车。</p>
+      <div class="term">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>TERMINAL</span></div>
+        <pre class="cmdbox" id="cmdmac"></pre>
+      </div>
+      <button class="copybtn" id="copymac">复制 Mac 命令</button>
+
+      <p class="tip">扫描大约 15–60 秒，过程中会逐个显示测到的高清 / 4K 地址。</p>
+    </section>
+
+    <section class="card reveal">
+      <div class="sec-head"><span class="sec-num">PHONE</span><h2>手机怎么测</h2></div>
+      <p class="desc"><b>最简单的办法：手机开热点，电脑来测。</b>手机打开「个人热点」，让电脑连上这个热点，再用上面的命令。此时电脑的出口就是手机的移动网络，和手机自己测完全一样，不用在手机上装东西。</p>
+
+      <p class="step-note">Android · Termux</p>
+      <p class="desc">从 F-Droid 或 GitHub 安装 Termux，打开后依次输入：</p>
+      <div class="term">
+        <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>TERMUX</span></div>
+        <pre class="cmdbox" id="cmdphone">先点上面的「生成一键扫描命令」，这里会出现你的手机命令</pre>
+      </div>
+      <button class="copybtn" id="copyphone" hidden>复制手机命令</button>
+      <p class="tip">iPhone：App Store 装 a-Shell，打开后把同一条命令粘进去回车即可（a-Shell 里 xargs 不支持并行时会自动串行，速度稍慢属正常）。</p>
+
+      <div class="warn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+        <span>浏览器里点按钮只能生成命令，不能代替你测源——浏览器会拦截 http 探测且拿不到播放列表内容。必须用电脑或上面的终端 App 来测。</span>
+      </div>
+      <p class="tip">手机要在对应的运营商网络下才有意义：移动卡用蜂窝数据测移动的源，连着家里宽带 Wi-Fi 测的就是那个宽带的运营商。</p>
+    </section>
+
+    <section class="card rise" style="--i:5">
+      <div class="sec-head"><span class="sec-num">RESULT</span><h2>等结果</h2></div>
+      <p class="desc">测完会自动回传。我们汇总后会更新到网站的本省清单里，刷新页面就能看到新的 4K 频道。</p>
+      <p class="tip">如果测出来没有结果，检查一下是否连的是 <b id="who2">本省运营商</b> 的宽带——其他运营商的网络测不出结果，这是正常的。</p>
+    </section>
+
+    <section class="card rise" style="--i:6">
+      <div class="sec-head"><span class="sec-num">FAQ</span><h2>常见问题</h2></div>
+      <div class="qa">
+        <p><b>为什么要我自己运行？</b><br>这些地址只有本省运营商的宽带才能连上，我们的服务器在外省，测不了。</p>
+        <p><b>安全吗？</b><br>脚本只做一件事：用 curl 读取地址看能不能拿到播放列表。不改系统、不装东西、不上传任何视频。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="foot-links"><a href="./">← 返回查询页</a></p>
+    <p class="foot-note">本站仅整理公开可访问的地址，不托管、不转播任何音视频内容。</p>
+  </footer>
+
 </div>
-
-<div class="card">
-  <h2>第 1 步：生成你的专属命令</h2>
-  <button class="btn" id="gen">生成一键扫描命令</button>
-  <div id="gen_err" class="err"></div>
-</div>
-
-<div class="card" id="step2" style="display:none">
-  <h2>第 2 步：在你的电脑上运行</h2>
-  <p style="font-size:14px;margin-bottom:6px"><b>Windows：</b>按 <code>Win + R</code>，输入 <code>powershell</code> 回车，把下面这行粘进去回车。</p>
-  <div class="cmdbox" id="cmdwin"></div>
-  <button class="copybtn" id="copywin">复制 Windows 命令</button>
-  <p style="font-size:14px;margin:16px 0 6px"><b>Mac / Linux：</b>打开「终端」，把下面这行粘进去回车。</p>
-  <div class="cmdbox" id="cmdmac"></div>
-  <button class="copybtn" id="copymac">复制 Mac 命令</button>
-  <p class="tip">命令里带着一次性令牌，10 分钟内有效。扫描大约 15–60 秒，过程中会逐个显示测到的高清/4K 地址。</p>
-</div>
-
-<div class="card">
-  <h2>手机怎么测</h2>
-  <p style="font-size:14px"><b>最简单：手机开热点，电脑来测。</b><br>手机打开「个人热点」，让电脑连上这个热点，再用上面的 Mac / Windows 命令就行。此时电脑的出口就是手机的移动网络，和手机自己测完全一样，不用在手机上装东西。</p>
-  <p style="font-size:14px;margin-top:12px"><b>Android：装 Termux</b><br>从 F-Droid 或 GitHub 安装 Termux，打开后依次输入：</p>
-  <div class="cmdbox" id="cmdphone">先点上面的「生成一键扫描命令」，这里会出现你的手机命令</div>
-  <button class="copybtn" id="copyphone" style="display:none">复制手机命令</button>
-  <p class="tip">iPhone：App Store 装 a-Shell，打开后把同一条命令粘进去回车即可（a-Shell 里 xargs 不支持并行时会自动串行，速度稍慢属正常）。</p>
-  <div class="warn">浏览器里点按钮只能生成命令，不能代替你测源——浏览器会拦截 http 探测且拿不到播放列表内容。必须用电脑或上面的终端 App 来测。</div>
-  <p class="tip">注意：手机要在对应的运营商网络下才有意义——移动卡用蜂窝数据测移动的源，连着家里宽带 WiFi 测的是那个宽带的运营商。</p>
-</div>
-
-<div class="card">
-  <h2>第 3 步：等结果</h2>
-  <p style="font-size:14px">测完会自动回传。我们汇总后会更新到网站的本省清单里，你刷新页面就能看到新的 4K 频道。</p>
-  <p class="tip">如果测出来没有结果，检查一下是否连的是<span id="who2">本省运营商</span>的宽带——其他运营商的网络测不出结果，这是正常的。</p>
-</div>
-
-<div class="card">
-  <h2>常见问题</h2>
-  <p style="font-size:14px"><b>为什么要我自己运行？</b><br>这些地址只有本省运营商的宽带才能连上，我们的服务器在外省，测不了。</p>
-  <p style="font-size:14px;margin-top:8px"><b>安全吗？</b><br>脚本只做一件事：用 curl 读取地址看能不能拿到播放列表。不改系统、不装东西、不上传任何视频。</p>
-</div>
-
-<p style="text-align:center;margin:18px 0"><a href="./">← 返回查询页</a></p>
 
 <div class="toast" id="toast">已复制</div>
 
 <script>
 const $ = s => document.querySelector(s);
+const ICON_COPY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const ICON_CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
 const ISP = {unicom:"联通", mobile:"移动/广电", telecom:"电信"};
 const qs = new URLSearchParams(location.search);
 const prov = qs.get("prov") || "浙江";
 const isp = qs.get("isp") || "unicom";
-$("#who").textContent = prov + " · " + (ISP[isp] || isp);
+$("#who").textContent = prov + " · " + (ISP[isp] || isp) + " · 用你家宽带测一遍";
 $("#who2").textContent = prov + (ISP[isp] || isp);
 
-function copy(text, msg){
-  const done = () => toast(msg || "已复制");
+function flash(btn, label){
+  if (!btn) return;
+  if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+  btn.classList.add("is-done");
+  btn.innerHTML = ICON_CHECK + (label || "已复制");
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.classList.remove("is-done"); btn.innerHTML = btn.dataset.orig; }, 1500);
+}
+
+function copy(text, msg, btn){
+  const done = () => { toast(msg || "已复制"); if (btn) flash(btn); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
   function fallback(){
-    const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); done(); }catch(e){ alert("复制失败，请手动复制"); }
+    try { document.execCommand("copy"); done(); } catch(e) { alert("复制失败，请手动复制"); }
     document.body.removeChild(ta);
   }
 }
 let th;
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(th); th=setTimeout(()=>t.classList.remove("show"),1600); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(th); th = setTimeout(() => t.classList.remove("show"), 1600); }
 
 $("#gen").addEventListener("click", async () => {
   const b = $("#gen"); b.disabled = true; b.textContent = "正在生成…";
@@ -115,19 +202,54 @@ $("#gen").addEventListener("click", async () => {
     $("#cmdmac").textContent = d.cmd_mac;
     const phoneCmd = 'pkg install -y curl coreutils\n' + d.cmd_mac;
     $("#cmdphone").textContent = phoneCmd;
-    $("#copyphone").style.display = "inline-block";
-    $("#step2").style.display = "block";
-    $("#gen").textContent = "重新生成（已生成 " + d.count + " 条候选）";
+    $("#copyphone").hidden = false;
+    $("#step2").hidden = false;
+    $("#gen").innerHTML = ICON_CHECK + "重新生成（已生成 " + d.count + " 条候选）";
     b.disabled = false;
-    $("#copywin").onclick = () => copy(d.cmd_win, "已复制 Windows 命令");
-    $("#copymac").onclick = () => copy(d.cmd_mac, "已复制 Mac 命令");
-    $("#copyphone").onclick = () => copy(phoneCmd, "已复制手机命令");
-    $("#cmdphone").scrollIntoView({behavior: "smooth", block: "center"});
+    $("#copywin").onclick = () => copy(d.cmd_win, "已复制 Windows 命令", $("#copywin"));
+    $("#copymac").onclick = () => copy(d.cmd_mac, "已复制 Mac 命令", $("#copymac"));
+    $("#copyphone").onclick = () => copy(phoneCmd, "已复制手机命令", $("#copyphone"));
+    $("#step2").scrollIntoView({behavior: "smooth", block: "start"});
   } catch (e) {
     $("#gen_err").textContent = "生成失败：" + e.message;
-    b.disabled = false; b.textContent = "生成一键扫描命令";
+    b.disabled = false;
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11l-1 8.5 9-12H12l1-8Z"/></svg>生成一键扫描命令';
   }
 });
+
+// 复制按钮默认图标
+["#copywin","#copymac","#copyphone"].forEach(s => {
+  const el = $(s);
+  if (el && el.innerHTML.trim() && !el.innerHTML.includes("<svg")) el.innerHTML = ICON_COPY + el.textContent;
+});
+</script>
+
+<script>
+/* 滚动入场动效；隐藏的 #step2 在展开后才会进入观察范围 */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var items = document.querySelectorAll(".reveal");
+  if (reduce) {
+    items.forEach(function(el){ el.classList.add("is-in"); });
+    return;
+  }
+  var queued = false;
+  function apply(){
+    var vh = window.innerHeight || 800, n = 0;
+    document.querySelectorAll(".reveal:not(.is-in)").forEach(function(el){
+      if (el.getBoundingClientRect().top < vh * 0.92) {
+        el.style.transitionDelay = (Math.min(n++, 3) * 80) + "ms";
+        el.classList.add("is-in");
+      }
+    });
+  }
+  function check(){ queued = false; requestAnimationFrame(apply); }
+  function onScroll(){ if (!queued) { queued = true; requestAnimationFrame(check); } }
+  window.addEventListener("scroll", onScroll, {passive: true});
+  window.addEventListener("resize", onScroll, {passive: true});
+  check();
+
+})();
 </script>
 </body>
 </html>

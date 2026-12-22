@@ -1,0 +1,11 @@
+name = "iptv-scan"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "50187a84a4b24d028d23b855c73e3da0"
+
+[vars]
+GIST_ID = "e392572891c90ac33e6557e08473f618"
+GIST_OWNER = "checi1997"

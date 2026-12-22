@@ -2,201 +2,200 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IPTV 直播源查询 · 按省份和运营商查可用源</title>
-<meta name="description" content="选择你的省份和宽带运营商，查询对应的 IPTV 直播源地址。">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f6feb'/><path d='M8 12h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z' fill='%23fff'/><circle cx='22' cy='11' r='3' fill='%23fff'/><path d='M12 8l3 3M18 7l2 4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/></svg>">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#f6f7f9; --card:#fff; --ink:#12161c; --muted:#6b7684;
-  --line:#e5e8ec; --brand:#1f6feb; --ok:#0f9d58; --warn:#e8a33d; --dead:#b3bac4;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0e1116;--card:#161b22;--ink:#e6edf3;--muted:#8b949e;--line:#262d36;--brand:#3b82f6}
-}
-html{-webkit-text-size-adjust:100%}
-body{
-  background:var(--bg); color:var(--ink); line-height:1.6;
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  padding:20px 16px 60px; max-width:720px; margin:0 auto;
-}
-header{margin-bottom:20px}
-h1{font-size:22px;font-weight:650;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:13.5px;margin-top:6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:500}
-select{
-  width:100%;padding:12px 14px;font-size:16px;border-radius:10px;
-  border:1px solid var(--line);background:var(--card);color:var(--ink);
-  appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%236b7684' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
-  background-repeat:no-repeat;background-position:right 14px center;
-}
-.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
-.opt{
-  padding:11px 6px;text-align:center;border:1px solid var(--line);border-radius:10px;
-  font-size:14.5px;cursor:pointer;user-select:none;transition:.15s;background:var(--card);color:var(--ink);
-}
-.opt[aria-checked="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);font-weight:600}
-#result{min-height:120px}
-.state{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:650;margin-bottom:6px;flex-wrap:wrap}
-.dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
-.d-ok{background:var(--ok)} .d-warn{background:var(--warn)} .d-dead{background:var(--dead)}
-.desc{color:var(--muted);font-size:13.5px}
-.urlbox{
-  margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
-  padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:12px;word-break:break-all;color:var(--ink);line-height:1.5;
-}
-.meta{display:flex;gap:16px;margin-top:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  margin-top:14px;padding:12px 20px;border-radius:10px;border:0;cursor:pointer;
-  font-size:15px;font-weight:600;background:var(--brand);color:#fff;width:100%;
-}
-.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
-.btn:active{transform:scale(.99)}
-h2{font-size:15px;font-weight:650;margin-bottom:10px}
-ol,ul{padding-left:18px;font-size:14px;color:var(--ink)}
-li{margin-bottom:7px}
-details{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
-details:first-of-type{border-top:0}
-summary{cursor:pointer;font-weight:550;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"＋ ";color:var(--muted)}
-details[open] summary::before{content:"－ "}
-details p{margin-top:8px;color:var(--muted);font-size:13.5px}
-footer{text-align:center;font-size:13px;color:var(--muted);margin-top:28px;line-height:2}
-footer a{color:var(--brand);text-decoration:none;font-weight:600}
-.tip{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
-.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-weight:600}
-/* ---- 打赏卡 ---- */
-.donate{margin-top:26px}
-.donate h2{font-size:15px;font-weight:650;margin-bottom:4px}
-.donate .sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
-.qrs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.qrbox{text-align:center;max-width:150px}
-.qrbox img{width:100%;max-width:140px;height:200px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff}
-.qrbox p{font-size:12px;color:var(--muted);margin-top:6px}
-/* ---- 反馈弹层 ---- */
-.mask{
-  position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
-  align-items:flex-end;justify-content:center;z-index:100;padding:0;
-}
-.mask.show{display:flex}
-@media(min-width:600px){.mask{align-items:center;padding:20px}}
-.sheet{
-  background:var(--card);width:100%;max-width:520px;border-radius:16px 16px 0 0;
-  padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;
-  animation:up .22s ease;
-}
-@media(min-width:600px){.sheet{border-radius:16px}}
-@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
-.sheet h3{font-size:17px;font-weight:650;margin-bottom:4px}
-.sheet .fsub{font-size:13px;color:var(--muted);margin-bottom:16px}
-.field{margin-bottom:14px}
-.field label{font-size:12.5px;color:var(--muted);margin-bottom:6px;display:block}
-.field input[type=text],.field textarea{
-  width:100%;padding:11px 12px;font-size:15px;border-radius:9px;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;
-}
-.field textarea{resize:vertical;min-height:64px}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.chip{
-  padding:10px 4px;text-align:center;border:1px solid var(--line);border-radius:9px;
-  font-size:14px;cursor:pointer;user-select:none;color:var(--ink);background:var(--card);
-}
-.chip[aria-checked="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand);font-weight:600}
-.sheet .row{display:flex;gap:10px;margin-top:18px}
-.sheet .row .btn{margin-top:0}
-.sheet .row .btn.ghost{flex:0 0 34%}
-.done{text-align:center;padding:24px 8px}
-.done .big{font-size:38px;line-height:1;margin-bottom:12px}
-.done p{color:var(--muted);font-size:14px;margin-top:8px}
-</style>
+<title>IPTV 直播源查询 · 按省份和运营商找能播的源</title>
+<meta name="description" content="选择你所在的省份和宽带运营商，查询对应的 IPTV 直播源地址，复制即用；含通用源与本地 4K 源获取工具。">
+<meta name="theme-color" content="#f7f9fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161d" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700;900&amp;display=swap">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230f766e'/><path d='M13 10.5l8 5.5-8 5.5z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/site.css?v=2026-12-21b">
 </head>
 <body>
+<div class="wrap">
 
-<header>
-  <h1>IPTV 直播源查询</h1>
-  <p class="sub">选择你的省份和宽带运营商，拿到对应的直播源地址，填进 app 即可使用。</p>
-</header>
+  <header class="hero">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M17 2l-5 5-5-5"/></svg>
+      </span>
+      <span class="brand-name">IPTV SOURCE</span>
+      <span class="live-pill" aria-hidden="true"><i></i>LIVE</span>
+    </div>
+    <h1>找到<em>你家宽带</em>能播的<br>直播源地址</h1>
+    <p class="lede">选省份和运营商，复制一条地址填进播放器就能看。已验证的源直接可用；没验证的，可以在自己网络上测一遍。</p>
+    <ul class="stats">
+      <li><b data-count="420" data-suffix="+">420+</b><span>通用频道</span></li>
+      <li><b data-count="31">31</b><span>省份覆盖</span></li>
+      <li><b data-count="30" data-suffix=" 天">30 天</b><span>更新一期</span></li>
+    </ul>
+  </header>
 
-<div class="card">
-  <label for="prov">① 你在哪个省</label>
-  <select id="prov"></select>
+  <main>
 
-  <label style="margin-top:16px">② 你家宽带是哪家</label>
-  <div class="opts" id="isp" role="radiogroup">
-    <div class="opt" role="radio" aria-checked="true"  data-isp="unicom">联通</div>
-    <div class="opt" role="radio" aria-checked="false" data-isp="mobile">移动/广电</div>
-    <div class="opt" role="radio" aria-checked="false" data-isp="telecom">电信</div>
-  </div>
+    <!-- ===== 01 查询 ===== -->
+    <section class="card reveal" aria-labelledby="q-title">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <h2 id="q-title">定位你的网络</h2>
+      </div>
+
+      <div class="field-block">
+        <label for="prov">你在哪个省</label>
+        <div class="select-wrap">
+          <select id="prov"></select>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="quick" id="quickProv" aria-label="常用省份"></div>
+      </div>
+
+      <div class="field-block">
+        <span class="label" id="isp-label">家里的宽带是哪家</span>
+        <div class="opts" id="isp" role="radiogroup" aria-labelledby="isp-label">
+          <div class="opt" role="radio" tabindex="0" aria-checked="true" data-isp="unicom">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M9 20V5M14 20v-6M19 20V9"/></svg>
+            联通
+          </div>
+          <div class="opt" role="radio" tabindex="-1" aria-checked="false" data-isp="mobile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 12.5a10.6 10.6 0 0 1 15 0"/><path d="M8 16a6 6 0 0 1 8 0"/><circle cx="12" cy="19.4" r="1"/></svg>
+            移动/广电
+          </div>
+          <div class="opt" role="radio" tabindex="-1" aria-checked="false" data-isp="telecom">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.4 4.2 5.4 4.2 9S14.8 18.6 12 21c-2.8-2.4-4.2-5.4-4.2-9S9.2 5.4 12 3Z"/></svg>
+            电信
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 结果 ===== -->
+    <section class="card" id="result" aria-live="polite"></section>
+
+    <!-- ===== 02 本地 4K ===== -->
+    <section class="card reveal" id="scancard" aria-labelledby="s-title">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <h2 id="s-title">获取本地 4K 源<span class="h2-sub">在你自己电脑上测</span></h2>
+      </div>
+      <p class="desc">用<b>你家宽带</b>把本省候选地址测一遍，找出真正能播的 4K 超高清频道，结果会自动回传给我们。当前：<b id="scanwho">-</b></p>
+      <button class="btn" id="scango">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        获取本地 4K 源
+      </button>
+      <p class="tip">点击后进入说明页，生成一条命令，复制到电脑终端运行即可，不用安装任何软件。</p>
+    </section>
+
+    <!-- ===== 03 通用源 ===== -->
+    <section class="card reveal" id="universal" aria-labelledby="u-title">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <h2 id="u-title">通用源<span class="h2-sub">不分运营商 · 建议先试这个</span></h2>
+      </div>
+      <p class="desc">这条跟宽带是哪家没关系，联通、移动、电信、广电都能用，也不限省份。</p>
+      <div class="urlbox">
+        <div class="urlbox-label">通用清单地址</div>
+        <div class="url" id="uurl">https://checi1997.github.io/live-tv-share/universal.txt</div>
+      </div>
+      <div class="meta">
+        <span>420 个频道</span>
+        <span>央视 + 卫视 + 港澳台</span>
+        <span>每天自动更新</span>
+      </div>
+      <button class="btn" id="ucopy">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        复制通用源地址
+      </button>
+      <p class="tip">含央视、各省卫视和港澳台频道。没有省市县地方台，地方台请用上面按省份查询。</p>
+    </section>
+
+    <!-- ===== 04 影视源 ===== -->
+    <section class="card reveal" id="vod" aria-labelledby="v-title">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <h2 id="v-title">影视源<span class="h2-sub">影视仓 · 4K 点播</span></h2>
+      </div>
+      <p class="desc">这是<b>点播</b>（电影 / 剧集）用的源，填进 <b>影视仓</b> 的「配置地址」里，不是直播。</p>
+      <div class="urlbox">
+        <div class="urlbox-label">影视仓多仓地址</div>
+        <div class="url" id="vurl">https://gist.githubusercontent.com/checi1997/e392572891c90ac33e6557e08473f618/raw/pool4k.json</div>
+      </div>
+      <div class="meta">
+        <span>4 个仓</span>
+        <span>含 4K 片源</span>
+        <span>每周一自动体检</span>
+      </div>
+      <button class="btn" id="vcopy">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        复制影视源地址
+      </button>
+      <p class="tip">打开影视仓 → 设置 → 配置地址 → 粘贴上面的地址，保存后重新进入。里面是几个 4K 影视仓 + 一个直连兜底，失效的会自动换掉。</p>
+    </section>
+
+    <!-- ===== 赞赏 ===== -->
+    <section class="card donate reveal" aria-labelledby="d-title">
+      <div class="sec-head">
+        <span class="sec-num" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a3 3 0 0 1 0 6h-1"/><path d="M3 8h15v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V8Z"/><path d="M7 2v3M11 2v3M15 2v3"/></svg>
+        </span>
+        <h2 id="d-title">赞赏支持</h2>
+      </div>
+      <p class="sub">如果这些源帮到了你，欢迎打赏一杯奶茶，支持我们持续维护更新。</p>
+      <div class="qrs">
+        <div class="qrbox"><img src="images/qr2.jpg" alt="微信收款码" loading="lazy"><p>微信赞赏</p></div>
+        <div class="qrbox"><img src="images/qr1.jpg" alt="支付宝收款码" loading="lazy"><p>支付宝赞赏</p></div>
+      </div>
+      <p class="tip">手机上扫不了自己屏幕？长按二维码「保存图片」，再到微信 / 支付宝「扫一扫」里选相册识别。</p>
+    </section>
+
+    <!-- ===== 04 怎么填 ===== -->
+    <section class="card reveal" aria-labelledby="h-title">
+      <div class="sec-head">
+        <span class="sec-num">05</span>
+        <h2 id="h-title">怎么填进 app</h2>
+      </div>
+      <ol class="steps">
+        <li>打开 app，进入<b>「设置」</b></li>
+        <li>找到<b>「直播源」</b>或「自定义直播源」</li>
+        <li>把上面复制的地址粘贴进去，保存</li>
+        <li>回到主界面，进入<b>「直播」</b>即可看到频道</li>
+      </ol>
+      <p class="tip">这里对应的是「直播源」这一项。有的 app 把点播和直播分开设置，别填错位置。</p>
+    </section>
+
+    <!-- ===== 05 常见问题 ===== -->
+    <section class="card reveal" aria-labelledby="f-title">
+      <div class="sec-head">
+        <span class="sec-num">06</span>
+        <h2 id="f-title">常见问题</h2>
+      </div>
+      <details>
+        <summary>为什么我填了地址，一个台都播不出来？</summary>
+        <p>大概率是运营商对不上。这些源由各地方运营商的 IPTV 网络提供，<b>只在本省、本运营商的宽带上有效</b>。比如浙江联通的源，你在浙江电信、或在北京联通的网络下都用不了。这是运营商按 IP 放行，没有任何办法绕过。</p>
+      </details>
+      <details>
+        <summary>多久更新一次？</summary>
+        <p>每 30 天更新一期。旧地址会失效，需要回来取新的。</p>
+      </details>
+      <details>
+        <summary>4K 频道为什么放不出来？</summary>
+        <p>4K 频道码率在 25–40 Mbps 之间，对电视的解码能力和宽带速度都有要求。建议电视走网线或 5GHz Wi-Fi，设备需支持 HEVC 硬解。放不出来可以先看 1080p 的台确认网络正常。</p>
+      </details>
+      <details>
+        <summary>为什么很多省份显示「暂无」？</summary>
+        <p>大部分省份没有公开可用的单播源，只有运营商内网的组播，必须本省用户在自家网络里自己抓取。如果你有，欢迎提交，验证后会公开给同省的人用。</p>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="foot-links">更多资源 → <a href="https://www.apangmao.top" target="_blank" rel="noopener">apangmao.top</a></p>
+    <p class="foot-note">本站仅整理公开可访问的地址，不托管、不转播任何音视频内容。</p>
+  </footer>
+
 </div>
-
-<div class="card" id="result"></div>
-
-<div class="card" id="scancard">
-  <h2>获取本地 4K 源 <span style="font-size:12px;color:var(--muted);font-weight:400">在你自己电脑上测</span></h2>
-  <p class="desc">在<b>你的电脑</b>上用你家宽带把本省候选地址测一遍，找出真正能播的 4K 超高清频道，测到的结果会自动回传给我们。当前：<b id="scanwho">-</b></p>
-  <button class="btn" id="scango">获取本地 4K 源</button>
-  <p class="tip">点击后会跳到说明页，生成一条命令，复制到电脑终端运行即可，不用安装任何软件。</p>
-</div>
-
-<div class="card" id="universal">
-  <h2>通用源 · 不分运营商 <span style="font-size:12px;color:var(--muted);font-weight:400">推荐先试这个</span></h2>
-  <p class="desc">下面这条跟你的宽带是哪家没关系，联通、移动、电信、广电都能用，也不限省份。</p>
-  <div class="urlbox" id="uurl">https://checi1997.github.io/live-tv-share/universal.txt</div>
-  <div class="meta">
-    <span>420 个频道</span>
-    <span>央视 + 卫视 + 港澳台</span>
-    <span>每天自动更新</span>
-  </div>
-  <button class="btn" id="ucopy">复制通用源地址</button>
-  <p class="tip">含央视、各省卫视和港澳台频道。没有省市县地方台，地方台请看上面按省份查询。</p>
-</div>
-
-<div class="card donate">
-  <h2>赞赏支持</h2>
-  <p class="sub">如果这些源帮到了你，欢迎打赏一杯奶茶，支持我们持续维护更新。</p>
-  <div class="qrs">
-    <div class="qrbox"><img src="images/qr1.jpg" alt="微信收款码" loading="lazy"><p>微信赞赏</p></div>
-    <div class="qrbox"><img src="images/qr2.jpg" alt="支付宝收款码" loading="lazy"><p>支付宝赞赏</p></div>
-  </div>
-  <p class="tip" style="text-align:center;margin-top:14px">手机上扫不了自己屏幕？长按二维码「保存图片」，再到微信/支付宝「扫一扫」里选相册识别。</p>
-</div>
-
-<div class="card">
-  <h2>怎么填进 app</h2>
-  <ol>
-    <li>打开 app，进入「设置」</li>
-    <li>找到「直播源」或「自定义直播源」</li>
-    <li>把上面复制的地址粘贴进去，保存</li>
-    <li>回到主界面，进入「直播」即可看到频道</li>
-  </ol>
-  <p class="tip">这里对应的是「直播源」这一项。有的 app 把点播和直播分开设置，别填错位置。</p>
-</div>
-
-<div class="card">
-  <h2>常见问题</h2>
-  <details><summary>为什么我填了地址，一个台都播不出来？</summary>
-    <p>大概率是运营商对不上。这些源由各地方运营商的 IPTV 网络提供，<b>只在本省、本运营商的宽带上有效</b>。比如浙江联通的源，你在浙江电信、或在北京联通的网络下都用不了。这是运营商按 IP 放行，没有任何办法绕过。</p>
-  </details>
-  <details><summary>多久更新一次？</summary>
-    <p>每 30 天更新一期。旧地址会失效，需要回来取新的。</p>
-  </details>
-  <details><summary>4K 频道为什么放不出来？</summary>
-    <p>4K 频道码率在 25–40 Mbps 之间，对电视的解码能力和宽带速度都有要求。建议电视走网线或 5GHz Wi-Fi，设备需支持 HEVC 硬解。放不出来可以先看 1080p 的台确认网络正常。</p>
-  </details>
-  <details><summary>为什么很多省份显示「暂无」？</summary>
-    <p>大部分省份没有公开可用的单播源，只有运营商内网的组播，必须本省用户在自家网络里自己抓取。如果你有，欢迎提交，验证后会公开给同省的人用。</p>
-  </details>
-</div>
-
-<footer>
-  更多资源 → <a href="https://www.apangmao.top" target="_blank" rel="noopener">apangmao.top</a><br>
-  <span style="font-size:12px">本站仅整理公开可访问的地址，不托管、不转播任何音视频内容</span>
-</footer>
 
 <div class="mask" id="mask">
   <div class="sheet" id="sheet"></div>
@@ -346,6 +345,16 @@ const PROVINCES = ["北京","天津","河北","山西","内蒙古","辽宁","吉
 const ISP_NAME = {unicom:"联通",mobile:"移动",telecom:"电信"};
 const ISP_LABEL = {unicom:"联通",mobile:"移动/广电",telecom:"电信"};
 const $ = s => document.querySelector(s);
+const ICON_COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const ICON_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+function flash(btn, label){
+  if (!btn) return;
+  if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+  btn.classList.add("is-done");
+  btn.innerHTML = ICON_CHECK + (label || "已复制");
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.classList.remove("is-done"); btn.innerHTML = btn.dataset.orig; }, 1500);
+}
 let curProv = "浙江", curIsp = "unicom";
 let TESTS = null;
 let testOffset = 0;
@@ -367,19 +376,54 @@ PROVINCES.forEach(p => {
   if (p === "浙江") o.selected = true;
   sel.appendChild(o);
 });
-sel.addEventListener("change", () => { curProv = sel.value; testOffset = 0; render(); });
+sel.addEventListener("change", () => { curProv = sel.value; testOffset = 0; pendingSwap = true; render(); syncQuick(); });
 
-document.querySelectorAll(".opt").forEach(el => {
-  el.addEventListener("click", () => {
-    document.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-checked","false"));
-    el.setAttribute("aria-checked","true");
-    curIsp = el.dataset.isp;
-    testOffset = 0;
-    render();
+/* 常用省份快捷入口 */
+const QUICK_PROV = ["浙江","广东","江苏","山东","北京"];
+const quickBox = $("#quickProv");
+function syncQuick(){
+  quickBox.querySelectorAll(".quick-btn").forEach(b =>
+    b.setAttribute("aria-pressed", b.textContent === curProv ? "true" : "false"));
+}
+QUICK_PROV.forEach(p => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "quick-btn"; b.textContent = p;
+  b.setAttribute("aria-pressed", p === curProv ? "true" : "false");
+  b.addEventListener("click", () => {
+    sel.value = p; curProv = p; testOffset = 0; pendingSwap = true; render(); syncQuick();
+  });
+  quickBox.appendChild(b);
+});
+
+/* 运营商：点击 / 键盘方向键切换 */
+const ispOpts = Array.from(document.querySelectorAll(".opt"));
+function pickIsp(el){
+  ispOpts.forEach(x => { x.setAttribute("aria-checked", "false"); x.setAttribute("tabindex", "-1"); });
+  el.setAttribute("aria-checked", "true"); el.setAttribute("tabindex", "0");
+  curIsp = el.dataset.isp;
+  testOffset = 0;
+  pendingSwap = true;
+  render();
+}
+ispOpts.forEach((el, i) => {
+  el.addEventListener("click", () => pickIsp(el));
+  el.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); pickIsp(el); return; }
+    if (!/^Arrow/.test(e.key)) return;
+    e.preventDefault();
+    const dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : -1;
+    const next = ispOpts[(i + dir + ispOpts.length) % ispOpts.length];
+    pickIsp(next); next.focus();
   });
 });
 
+let pendingSwap = false;
 function render(){
+  renderNow();
+  if (pendingSwap) { $("#result").classList.add("swap"); pendingSwap = false; }
+}
+
+function renderNow(){
   const src = SOURCES[`${curProv}-${curIsp}`];
   const box = $("#result");
   const who = `${esc(curProv)}${ISP_LABEL[curIsp]}`;
@@ -392,37 +436,49 @@ function render(){
 
   if (src && src.status === "ok") {
     box.innerHTML = `
-      <div class="state"><span class="dot d-ok"></span>${who}<span class="badge">已验证可用</span></div>
+      <div class="res-head">
+        <div class="state"><span class="dot d-ok"></span>${who}</div>
+        <span class="badge">已验证可用</span>
+      </div>
       <p class="desc">把下面这条地址填进 app 的「直播源」。</p>
-      <div class="urlbox">${esc(src.url)}</div>
+      <div class="urlbox">
+        <div class="urlbox-label">直播源地址</div>
+        <div class="url">${esc(src.url)}</div>
+      </div>
       <div class="meta">
         <span>${src.channels} 个频道</span>
         <span>${esc(src.quality)}</span>
         <span>期次 ${esc(CONFIG.version)}</span>
       </div>
-      ${src.note ? `<p class="tip" style="color:var(--ok)">✓ ${esc(src.note)}</p>` : ""}
-      <button class="btn" id="copy">复制地址</button>
+      ${src.note ? `<p class="note-ok">${ICON_CHECK}<span>${esc(src.note)}</span></p>` : ""}
+      <button class="btn" id="copy">${ICON_COPY}复制地址</button>
       <p class="tip">这条地址 30 天后失效，到期回来这里取新的。</p>`;
-    $("#copy").addEventListener("click", () => copyText(src.url));
+    const cb = $("#copy");
+    cb.addEventListener("click", () => copyText(src.url, null, cb));
     return;
   }
 
   const uv = USER_VERIFIED[`${curProv}-${curIsp}`];
   if (uv && uv.length) {
     const rows = uv.map((u, i) => `
-      <div class="urlbox" style="margin-top:10px">
-        <div style="font-family:inherit;font-size:11px;color:var(--muted);margin-bottom:4px">线路 ${i+1}</div>
-        ${esc(u)}
-        <div style="margin-top:8px"><button class="btn" style="margin-top:0;padding:8px 12px;font-size:13px;width:auto" data-uv="${i}">复制这条</button></div>
+      <div class="urlrow">
+        <div class="urlrow-top">
+          <span class="tag">线路 ${i+1}</span>
+          <button class="mini" data-uv="${i}">复制</button>
+        </div>
+        <div class="url">${esc(u)}</div>
       </div>`).join("");
     box.innerHTML = `
-      <div class="state"><span class="dot d-ok"></span>${who}<span class="badge">用户实测可用</span></div>
-      <p class="desc">下面这些是<b>和你同省同运营商的其他用户</b>，在他们自己的网络上测出能播的地址。直接复制到手填进 app 试，不用再测。</p>
+      <div class="res-head">
+        <div class="state"><span class="dot d-ok"></span>${who}</div>
+        <span class="badge">用户实测可用</span>
+      </div>
+      <p class="desc">下面这些是<b>和你同省同运营商的其他用户</b>，在他们自己的网络上测出能播的地址。直接复制填进 app 试，不用再测。</p>
       ${rows}
-      <p class="tip">地址带账号令牌的可能会过期；失效了就再点下面的「帮我测试」换一批。</p>
-      <button class="btn ghost" id="ftest2" style="margin-top:12px">我要测更多</button>`;
+      <p class="tip">地址带账号令牌的可能会过期；失效了就点下面的「我要测更多」换一批。</p>
+      <button class="btn ghost" id="ftest2">我要测更多</button>`;
     box.querySelectorAll("[data-uv]").forEach(b =>
-      b.addEventListener("click", () => copyText(uv[+b.dataset.uv], "已复制线路 " + (+b.dataset.uv + 1))));
+      b.addEventListener("click", () => copyText(uv[+b.dataset.uv], "已复制线路 " + (+b.dataset.uv + 1), b)));
     const t2 = $("#ftest2");
     if (t2) t2.addEventListener("click", () => {
       const all = (((TESTS || {})[curProv] || {})[curIsp] || []);
@@ -435,29 +491,37 @@ function render(){
   if (slug) {
     const listUrl = LIST_BASE + slug + ".txt";
     box.innerHTML = `
-      <div class="state"><span class="dot d-ok"></span>${who}
-        <span class="badge" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">本省专用</span></div>
+      <div class="res-head">
+        <div class="state"><span class="dot d-ok"></span>${who}</div>
+        <span class="badge warn">本省专用</span>
+      </div>
       <p class="desc">这份清单来自本省运营商的 IPTV，<b>只有本省、本运营商的宽带能用</b>，外省访问不到。
       ${(() => { const m = LIST_META[slug] || {}; return m.k4 ? `<br><b>这份里有 ${m.k4} 个 4K 超高清频道</b>` : ""; })()}
       ${(() => { const m = LIST_META[slug] || {}; return m.note ? `<br>${m.note}` : ""; })()}</p>
-      <div class="urlbox">${esc(listUrl)}</div>
-      <button class="btn" id="lcopy">复制地址</button>
+      <div class="urlbox">
+        <div class="urlbox-label">本省清单地址</div>
+        <div class="url">${esc(listUrl)}</div>
+      </div>
+      <button class="btn" id="lcopy">${ICON_COPY}复制地址</button>
       <p class="tip">清单抓取于 2026-12-01。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
       `;
-    $("#lcopy").addEventListener("click", () => copyText(listUrl));
+    const lcb = $("#lcopy");
+    lcb.addEventListener("click", () => copyText(listUrl, null, lcb));
     return;
   }
 
   if (src && src.status === "pending") {
     box.innerHTML = `
-      <div class="state"><span class="dot d-warn"></span>${who}
-        <span class="badge" style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">待验证</span></div>
+      <div class="res-head">
+        <div class="state"><span class="dot d-warn"></span>${who}</div>
+        <span class="badge warn">待验证</span>
+      </div>
       <p class="desc">这个源的地址我们有，但<b>还没有人在对应网络上实测过</b>——${esc(src.reason || "需要当地网络实测")}。</p>
-      ${src.url ? `<div class="urlbox">${esc(src.url)}</div>
-      <button class="btn" id="copy">复制地址（未验证）</button>` : ""}
-      <p class="desc" style="margin-top:10px">${src.url ? "填进 app 试试，能用或者不能用，都欢迎告诉我们结果。" : "如果有地址，欢迎提交给我们验证。"}</p>
+      ${src.url ? `<div class="urlbox"><div class="urlbox-label">待验证地址</div><div class="url">${esc(src.url)}</div></div>
+      <button class="btn" id="copy">${ICON_COPY}复制地址（未验证）</button>` : ""}
+      <p class="desc" style="margin-top:12px">${src.url ? "填进 app 试试，能用或者不能用，都欢迎告诉我们结果。" : "如果有地址，欢迎提交给我们验证。"}</p>
       <button class="btn ghost" id="fb">能播 / 不能播，我要反馈</button>`;
-    if (src.url) $("#copy").addEventListener("click", () => copyText(src.url));
+    if (src.url) { const cb = $("#copy"); cb.addEventListener("click", () => copyText(src.url, null, cb)); }
     $("#fb").addEventListener("click", () => openFeedback("play"));
     return;
   }
@@ -469,15 +533,16 @@ function render(){
   const khint = curIsp === "mobile"
     ? `<p class="desc" style="margin-top:8px">广电宽带大多租用移动出口，所以归到这一栏——绝大多数能通。</p>` : "";
   box.innerHTML = `
-    <div class="state"><span class="dot d-dead"></span>${who}
-      <span class="badge" style="background:color-mix(in srgb,var(--dead) 25%,transparent);color:var(--muted)">暂无本省专用源</span></div>
+    <div class="res-head">
+      <div class="state"><span class="dot d-dead"></span>${who}</div>
+      <span class="badge mute">暂无本省专用源</span>
+    </div>
     <p class="desc">${cands.length
       ? `我们手上有 <b>${allCands.length} 条</b>这个组合的候选地址，但都在外省验证不了。`
       : `这个组合我们连候选地址都没有。`}大部分省份的源只在本省运营商网络内有效，必须由本省用户实测——<b>下载下面的小工具，一次就能测完并回传给我们</b>。</p>
     ${khint}
-    <button class="btn ${cands.length ? "ghost" : ""}" id="fneed" style="margin-top:10px">我需要这个源</button>
-    <button class="btn ghost" id="fhave" style="margin-top:10px">我有源，想提交</button>
-    
+    <button class="btn ${cands.length ? "ghost" : ""}" id="fneed">我需要这个源</button>
+    <button class="btn ghost" id="fhave">我有源，想提交</button>
 `;
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
@@ -505,7 +570,7 @@ function openFeedback(mode){
       </div>
       ${mode === "have" ? `<div class="field">
         <label>源地址（一行一个，或贴整份清单）</label>
-        <textarea id="furl" placeholder="http://..." style="min-height:88px"></textarea>
+        <textarea id="furl" placeholder="http://..." style="min-height:96px"></textarea>
       </div>` : ""}
       <div class="field">
         <label>联系方式（选填，源上架后通知你）</label>
@@ -562,27 +627,29 @@ function openFeedback(mode){
 
 function openTest(cands){
   const rows = cands.map((u, i) => `
-    <div class="urlbox" style="margin-top:10px">
-      <div style="font-family:inherit;font-size:11px;color:var(--muted);margin-bottom:4px">第 ${i+1} 条</div>
-      ${esc(u)}
-      <div style="margin-top:8px">
-        <button class="btn" style="margin-top:0;padding:8px 12px;font-size:13px;width:auto" data-copy="${i}">复制这条</button>
-        <button class="btn ghost" style="margin-top:0;padding:8px 12px;font-size:13px;width:auto" data-ok="${i}">这条能播</button>
+    <div class="urlrow">
+      <div class="urlrow-top">
+        <span class="tag">第 ${i+1} 条</span>
+        <span style="display:flex;gap:6px">
+          <button class="mini" data-copy="${i}">复制</button>
+          <button class="mini ghost" data-ok="${i}">这条能播</button>
+        </span>
       </div>
+      <div class="url">${esc(u)}</div>
     </div>`).join("");
 
   $("#sheet").innerHTML = `
     <h3>${esc(curProv)}${ISP_LABEL[curIsp]} · 候选源</h3>
     <p class="fsub">这些地址我们没法远程验证。复制任意一条填进 app 试播，能播就点「这条能播」告诉我们。</p>
     ${rows}
-    <p class="fsub" style="margin-top:14px">都放不出来？</p>
+    <p class="fsub" style="margin-top:16px">都放不出来？</p>
     <div class="row">
       <button class="btn ghost" id="fcancel">关闭</button>
       <button class="btn ghost" id="fnone">都放不出来</button>
     </div>`;
 
   $("#sheet").querySelectorAll("[data-copy]").forEach(b => {
-    b.addEventListener("click", () => copyText(cands[+b.dataset.copy], "已复制第 " + (+b.dataset.copy + 1) + " 条"));
+    b.addEventListener("click", () => copyText(cands[+b.dataset.copy], "已复制第 " + (+b.dataset.copy + 1) + " 条", b));
   });
   $("#sheet").querySelectorAll("[data-ok]").forEach(b => {
     b.addEventListener("click", () => reportTest(cands[+b.dataset.ok], +b.dataset.ok + 1));
@@ -606,10 +673,10 @@ function reportTest(url, idx){
   };
   const done = () => {
     $("#sheet").innerHTML = `
-      <div class="done"><div class="big">✅</div>
+      <div class="done"><div class="big"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div>
       <h3>已记录，谢谢！</h3>
       <p>${idx ? "第 " + idx + " 条能播，我们会验证后上架。" : "我们会换一批候选再试。"}</p>
-      <button class="btn" id="fdone" style="margin-top:20px">关闭</button></div>`;
+      <button class="btn" id="fdone" style="margin-top:24px">关闭</button></div>`;
     $("#fdone").addEventListener("click", closeFeedback);
   };
   if (!CONFIG.feedbackEndpoint) { copyText(formatFeedback(payload), "已复制"); done(); return; }
@@ -688,18 +755,18 @@ function formatFeedback(p) {
 function showDone(ok, err){
   $("#sheet").innerHTML = `
     <div class="done">
-      <div class="big">${ok ? "✅" : "📋"}</div>
+      <div class="big">${ok ? `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>`}</div>
       <h3>${ok ? "已收到，谢谢！" : "反馈已复制"}</h3>
       <p>${ok
         ? "你的反馈会帮到同省的用户。"
         : "把复制的内容发给我们即可（反馈通道正在配置）。"}</p>
-      <button class="btn" id="fdone" style="margin-top:20px">关闭</button>
+      <button class="btn" id="fdone" style="margin-top:24px">关闭</button>
     </div>`;
   $("#fdone").addEventListener("click", closeFeedback);
 }
 
-function copyText(text, msg){
-  const done = () => toast(msg || "已复制");
+function copyText(text, msg, btn){
+  const done = () => { toast(msg || "已复制"); if (btn) flash(btn); };
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(done).catch(fallback);
   } else { fallback(); }
@@ -724,7 +791,9 @@ function toast(msg){
 }
 
 const ubtn = document.getElementById("ucopy");
-if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById("uurl").textContent.trim()));
+if (ubtn) ubtn.addEventListener("click", () => copyText(document.getElementById("uurl").textContent.trim(), null, ubtn));
+const vbtn = document.getElementById("vcopy");
+if (vbtn) vbtn.addEventListener("click", () => copyText(document.getElementById("vurl").textContent.trim(), null, vbtn));
 
 render();
 
@@ -764,6 +833,50 @@ async function loadLiveConfig(){
   } catch (e) { /* 静默失败，保留内置地址 */ }
 }
 (async () => { await loadTests(); await loadLists(); render(); await loadLiveConfig(); })();
+</script>
+
+<script>
+/* 动效控制：滚动入场 + 数字滚动，尊重系统「减弱动态效果」 */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var items = document.querySelectorAll(".reveal");
+  if (reduce) {
+    items.forEach(function(el){ el.classList.add("is-in"); });
+    return;
+  }
+  var queued = false;
+  function apply(){
+    var vh = window.innerHeight || 800, n = 0;
+    document.querySelectorAll(".reveal:not(.is-in)").forEach(function(el){
+      if (el.getBoundingClientRect().top < vh * 0.92) {
+        el.style.transitionDelay = (Math.min(n++, 3) * 80) + "ms";
+        el.classList.add("is-in");
+      }
+    });
+  }
+  function check(){ queued = false; requestAnimationFrame(apply); }
+  function onScroll(){ if (!queued) { queued = true; requestAnimationFrame(check); } }
+  window.addEventListener("scroll", onScroll, {passive: true});
+  window.addEventListener("resize", onScroll, {passive: true});
+  check();
+
+
+  if (!reduce) {
+    document.querySelectorAll("[data-count]").forEach(function(el){
+      var to = parseInt(el.dataset.count, 10), suffix = el.dataset.suffix || "";
+      if (!to) return;
+      var dur = 1400, t0 = 0;
+      function step(t){
+        if (!t0) t0 = t;
+        var p = Math.min(1, (t - t0) / dur), k = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * k) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      el.textContent = "0" + suffix;
+      requestAnimationFrame(step);
+    });
+  }
+})();
 </script>
 
 <script>
