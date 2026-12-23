@@ -404,3 +404,9 @@ body::after{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
 .alt-isp{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .alt-isp .desc{margin:0}
 .alt-isp .btn{margin-top:10px}
+
+/* 同运营商其他省份清单 */
+.same-isp{margin-top:18px;border-top:1px dashed var(--line);padding-top:2px}
+.same-isp summary{font-size:13.5px}
+.same-isp .tip{padding-bottom:10px}
+.same-isp-list{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}

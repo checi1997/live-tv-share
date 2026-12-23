@@ -543,12 +543,14 @@ function renderNow(){
   const slug = LOCAL_LISTS[`${curProv}-${curIsp}`];
   if (slug) {
     const listUrl = LIST_BASE + slug + ".txt";
+    const sameIsp = Object.keys(LOCAL_LISTS).filter(k =>
+      k !== `${curProv}-${curIsp}` && k.endsWith("-" + curIsp));
     box.innerHTML = `
       <div class="res-head">
         <div class="state"><span class="dot d-ok"></span>${who}</div>
         <span class="badge warn">本省专用</span>
       </div>
-      <p class="desc">这份清单主要是本省运营商的 IPTV 地址，<b>只有本省、本运营商的宽带能用</b>；其中也混有部分公共中转地址，外省可以试一试。
+      <p class="desc">这份清单是本省 ${ISP_LABEL[curIsp]} 的地址，<b>通常要在 ${ISP_LABEL[curIsp]} 的网络下才能播</b>——换别的运营商可能超时；同一个运营商、外省有时也能播。
       ${(() => { const m = LIST_META[slug] || {}; return m.k4 ? `<br><b>这份里有 ${m.k4} 个 4K 超高清频道</b>` : ""; })()}
       ${(() => { const m = LIST_META[slug] || {}; return m.note ? `<br>${m.note}` : ""; })()}</p>
       <div class="urlbox">
@@ -557,9 +559,19 @@ function renderNow(){
       </div>
       <button class="btn" id="lcopy">${ICON_COPY}复制地址</button>
       <p class="tip">清单抓取于 2026-12-23。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
+      ${sameIsp.length ? `<details class="same-isp">
+        <summary>同运营商 · 其他省份的清单（${sameIsp.length} 个）</summary>
+        <p class="tip" style="margin-top:0;padding-bottom:8px">同一个运营商、别的省的清单。同一个运营商的网络跨省有时也能播——上面这份播不了，可以试试下面这些。</p>
+        <div class="same-isp-list">
+          ${sameIsp.map(k => `<button type="button" class="mini" data-same-slug="${esc(LOCAL_LISTS[k])}" data-same-name="${esc(k)}">${esc(k.split('-')[0])}${ISP_LABEL[curIsp]} · 复制</button>`).join("")}
+        </div>
+      </details>` : ""}
       `;
     const lcb = $("#lcopy");
     lcb.addEventListener("click", () => copyText(listUrl, null, lcb));
+    box.querySelectorAll("[data-same-slug]").forEach(b =>
+      b.addEventListener("click", () =>
+        copyText(LIST_BASE + b.dataset.sameSlug + ".txt", "已复制 " + b.dataset.sameName + " 清单", b)));
     return;
   }
 
@@ -587,6 +599,7 @@ function renderNow(){
     ? `<p class="desc" style="margin-top:8px">广电宽带大多租用移动出口，所以归到这一栏——绝大多数能通。</p>` : "";
   const altIsps = ["unicom", "mobile", "telecom"].filter(x =>
     x !== curIsp && (LOCAL_LISTS[`${curProv}-${x}`] || (SOURCES[`${curProv}-${x}`] || {}).status === "ok"));
+  const sameIspOther = Object.keys(LOCAL_LISTS).filter(k => k.endsWith("-" + curIsp));
   box.innerHTML = `
     <div class="res-head">
       <div class="state"><span class="dot d-dead"></span>${who}</div>
@@ -596,8 +609,14 @@ function renderNow(){
       ? `我们手上有 <b>${allCands.length} 条</b>这个组合的候选地址，但都在外省验证不了。`
       : `这个组合我们连候选地址都没有。`}大部分省份的源只在本省运营商网络内有效，必须由本省用户实测——<b>下载下面的小工具，一次就能测完并回传给我们</b>。</p>
     ${khint}
+    ${sameIspOther.length ? `<div class="same-isp" style="border-top:none;padding-top:0">
+      <p class="desc"><b>同运营商（${ISP_LABEL[curIsp]}）的其他省份</b>有清单——同一个运营商的网络跨省有时也能播，可以直接复制下面的清单去试：</p>
+      <div class="same-isp-list">
+        ${sameIspOther.map(k => `<button type="button" class="mini" data-same-slug="${esc(LOCAL_LISTS[k])}" data-same-name="${esc(k)}">${esc(k.split('-')[0])}${ISP_LABEL[curIsp]} · 复制</button>`).join("")}
+      </div>
+    </div>` : ""}
     ${altIsps.length ? `<div class="alt-isp">
-      <p class="desc">不过 <b>${esc(curProv)}的其他运营商有清单</b>——其中不少是公共中转地址，换个运营商网络也能播，可以先切过去试试：</p>
+      <p class="desc">如果你其实是 <b>${esc(curProv)}的其他运营商</b>宽带，也可以切到对应的清单（要换成对应运营商的网络才播得动）：</p>
       ${altIsps.map(x => `<button class="btn ghost" data-altisp="${x}">切换到 ${esc(curProv)}${ISP_LABEL[x]}</button>`).join("")}
     </div>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed">我需要这个源</button>
@@ -608,6 +627,9 @@ function renderNow(){
       const el = ispOpts.find(x => x.dataset.isp === b.dataset.altisp);
       if (el) pickIsp(el);
     }));
+  box.querySelectorAll("[data-same-slug]").forEach(b =>
+    b.addEventListener("click", () =>
+      copyText(LIST_BASE + b.dataset.sameSlug + ".txt", "已复制 " + b.dataset.sameName + " 清单", b)));
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
 }
