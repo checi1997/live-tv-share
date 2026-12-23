@@ -512,7 +512,7 @@ function renderNow(){
   }
 
   const uv = USER_VERIFIED[`${curProv}-${curIsp}`];
-  if (uv && uv.length) {
+  if (uv && uv.length && !LOCAL_LISTS[`${curProv}-${curIsp}`]) {
     const rows = uv.map((u, i) => `
       <div class="urlrow">
         <div class="urlrow-top">
@@ -559,6 +559,12 @@ function renderNow(){
       </div>
       <button class="btn" id="lcopy">${ICON_COPY}复制地址</button>
       <p class="tip">清单抓取于 2026-12-23。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
+      ${uv && uv.length ? `<details class="same-isp">
+        <summary>其他用户实测过的单条地址（${uv.length} 条）</summary>
+        <div class="same-isp-list">
+          ${uv.map((u, i) => `<button type="button" class="mini" data-uvl="${i}">线路 ${i+1} · 复制</button>`).join("")}
+        </div>
+      </details>` : ""}
       ${sameIsp.length ? `<details class="same-isp">
         <summary>同运营商 · 其他省份的清单（${sameIsp.length} 个）</summary>
         <p class="tip" style="margin-top:0;padding-bottom:8px">同一个运营商、别的省的清单。同一个运营商的网络跨省有时也能播——上面这份播不了，可以试试下面这些。</p>
@@ -572,6 +578,9 @@ function renderNow(){
     box.querySelectorAll("[data-same-slug]").forEach(b =>
       b.addEventListener("click", () =>
         copyText(LIST_BASE + b.dataset.sameSlug + ".txt", "已复制 " + b.dataset.sameName + " 清单", b)));
+    box.querySelectorAll("[data-uvl]").forEach(b =>
+      b.addEventListener("click", () =>
+        copyText(uv[+b.dataset.uvl], "已复制线路 " + (+b.dataset.uvl + 1), b)));
     return;
   }
 
