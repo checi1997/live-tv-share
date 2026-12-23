@@ -585,6 +585,8 @@ function renderNow(){
   const moreCands = allCands.length > 3;
   const khint = curIsp === "mobile"
     ? `<p class="desc" style="margin-top:8px">广电宽带大多租用移动出口，所以归到这一栏——绝大多数能通。</p>` : "";
+  const altIsps = ["unicom", "mobile", "telecom"].filter(x =>
+    x !== curIsp && (LOCAL_LISTS[`${curProv}-${x}`] || (SOURCES[`${curProv}-${x}`] || {}).status === "ok"));
   box.innerHTML = `
     <div class="res-head">
       <div class="state"><span class="dot d-dead"></span>${who}</div>
@@ -594,9 +596,18 @@ function renderNow(){
       ? `我们手上有 <b>${allCands.length} 条</b>这个组合的候选地址，但都在外省验证不了。`
       : `这个组合我们连候选地址都没有。`}大部分省份的源只在本省运营商网络内有效，必须由本省用户实测——<b>下载下面的小工具，一次就能测完并回传给我们</b>。</p>
     ${khint}
+    ${altIsps.length ? `<div class="alt-isp">
+      <p class="desc">不过 <b>${esc(curProv)}的其他运营商有清单</b>——其中不少是公共中转地址，换个运营商网络也能播，可以先切过去试试：</p>
+      ${altIsps.map(x => `<button class="btn ghost" data-altisp="${x}">切换到 ${esc(curProv)}${ISP_LABEL[x]}</button>`).join("")}
+    </div>` : ""}
     <button class="btn ${cands.length ? "ghost" : ""}" id="fneed">我需要这个源</button>
     <button class="btn ghost" id="fhave">我有源，想提交</button>
 `;
+  box.querySelectorAll("[data-altisp]").forEach(b =>
+    b.addEventListener("click", () => {
+      const el = ispOpts.find(x => x.dataset.isp === b.dataset.altisp);
+      if (el) pickIsp(el);
+    }));
   $("#fneed").addEventListener("click", () => openFeedback("need"));
   $("#fhave").addEventListener("click", () => openFeedback("have"));
 }

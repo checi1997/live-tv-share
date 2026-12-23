@@ -399,3 +399,8 @@ body::after{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .js .reveal{opacity:1!important;transform:none!important}
 }
+
+/* 同省其他运营商提示 */
+.alt-isp{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.alt-isp .desc{margin:0}
+.alt-isp .btn{margin-top:10px}
