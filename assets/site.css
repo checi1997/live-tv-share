@@ -410,3 +410,12 @@ body::after{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
 .same-isp summary{font-size:13.5px}
 .same-isp .tip{padding-bottom:10px}
 .same-isp-list{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:14px}
+
+/* 打赏：紧凑版（放在查询结果下方） */
+.donate-inline{padding-top:16px;padding-bottom:16px}
+.donate-inline .sub{margin:0 0 12px}
+.donate-inline .qrs{max-width:280px;gap:10px}
+.donate-inline .qrbox{padding:8px}
+.donate-inline .qrbox img{aspect-ratio:1/1;padding:4px}
+.donate-inline .qrbox p{margin-top:6px;font-size:11.5px}
+.donate-inline .tip{margin-top:10px;font-size:12px}
