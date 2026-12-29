@@ -98,6 +98,10 @@
         <div class="urlbox-label">通用清单地址</div>
         <div class="url" id="uurl">https://checi1997.github.io/live-tv-share/universal.txt</div>
       </div>
+      <div class="urlbox">
+        <div class="urlbox-label">通用清单 M3U 地址</div>
+        <div class="url" id="uurl_m3u">https://gist.githubusercontent.com/checi1997/e392572891c90ac33e6557e08473f618/raw/universal.m3u</div>
+      </div>
       <div class="meta">
         <span>420 个频道</span>
         <span>央视 + 卫视 + 港澳台</span>
@@ -504,6 +508,10 @@ function renderNow(){
         <div class="urlbox-label">直播源地址</div>
         <div class="url">${esc(src.url)}</div>
       </div>
+      <div class="urlbox">
+        <div class="urlbox-label">直播源 M3U 地址</div>
+        <div class="url">${esc(src.url.replace(/\.txt$/, ".m3u"))}</div>
+      </div>
       <div class="meta">
         <span>${src.channels} 个频道</span>
         <span>${esc(src.quality)}</span>
@@ -511,9 +519,12 @@ function renderNow(){
       </div>
       ${src.note ? `<p class="note-ok">${ICON_CHECK}<span>${esc(src.note)}</span></p>` : ""}
       <button class="btn" id="copy">${ICON_COPY}复制地址</button>
+      <button class="btn ghost" id="copy2">${ICON_COPY}复制 M3U 地址</button>
       <p class="tip">这条地址 30 天后失效，到期回来这里取新的。</p>`;
     const cb = $("#copy");
     cb.addEventListener("click", () => copyText(src.url, null, cb));
+    const cb2 = $("#copy2");
+    if (cb2) cb2.addEventListener("click", () => copyText(src.url.replace(/\.txt$/, ".m3u"), null, cb2));
     return;
   }
 
@@ -549,6 +560,7 @@ function renderNow(){
   const slug = LOCAL_LISTS[`${curProv}-${curIsp}`];
   if (slug) {
     const listUrl = LIST_BASE + slug + ".txt";
+    const listM3u = LIST_BASE + slug + ".m3u";
     const sameIsp = Object.keys(LOCAL_LISTS).filter(k =>
       k !== `${curProv}-${curIsp}` && k.endsWith("-" + curIsp));
     box.innerHTML = `
@@ -564,6 +576,11 @@ function renderNow(){
         <div class="url">${esc(listUrl)}</div>
       </div>
       <button class="btn" id="lcopy">${ICON_COPY}复制地址</button>
+      <div class="urlbox">
+        <div class="urlbox-label">本省清单 M3U 地址</div>
+        <div class="url">${esc(listM3u)}</div>
+      </div>
+      <button class="btn ghost" id="lcopy2">${ICON_COPY}复制 M3U 地址</button>
       <p class="tip">清单抓取于 2026-12-23。我们没法远程验证它现在是否有效——但如果你正是这个省份和运营商，值得一试。</p>
       ${uv && uv.length ? `<details class="same-isp">
         <summary>其他用户实测过的单条地址（${uv.length} 条）</summary>
@@ -581,6 +598,8 @@ function renderNow(){
       `;
     const lcb = $("#lcopy");
     lcb.addEventListener("click", () => copyText(listUrl, null, lcb));
+    const lcb2 = $("#lcopy2");
+    if (lcb2) lcb2.addEventListener("click", () => copyText(listM3u, null, lcb2));
     box.querySelectorAll("[data-same-slug]").forEach(b =>
       b.addEventListener("click", () =>
         copyText(LIST_BASE + b.dataset.sameSlug + ".txt", "已复制 " + b.dataset.sameName + " 清单", b)));
@@ -919,6 +938,8 @@ async function loadLiveConfig(){
       UNIVERSAL_URL = data.universal;
       const box = document.getElementById("uurl");
       if (box) box.textContent = data.universal;
+      const mbox = document.getElementById("uurl_m3u");
+      if (mbox) mbox.textContent = data.universal.replace(/\.txt$/, ".m3u");
     }
     const key = { "联通": "unicom", "移动": "mobile", "电信": "telecom" };
     const map = data.sources || {};
